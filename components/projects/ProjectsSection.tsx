@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { PROJECT_CATEGORIES } from "@/data/projects";
 import type { ProjectCategory, ProjectItem } from "@/types/portfolio";
 import { ProjectCard } from "@/components/projects/ProjectCard";
+import { StackingProjectCard } from "@/components/projects/StackingProjectCard";
 import DecryptedText from "@/components/reactbits/DecryptedText";
+import { EASE_EDITORIAL, SPRING_PILL } from "@/lib/motionConfig";
 
 interface ProjectsSectionProps {
   projects: ProjectItem[];
@@ -15,6 +18,7 @@ export function ProjectsSection({
   projects,
   onOpenCaseStudy,
 }: ProjectsSectionProps) {
+  const prefersReducedMotion = useReducedMotion() ?? false;
   const [selectedCategory, setSelectedCategory] = useState<
     "All" | ProjectCategory
   >("All");
@@ -30,9 +34,12 @@ export function ProjectsSection({
       : projects.filter((item) => item.category === category).length;
 
   const isDefaultAll = selectedCategory === "All";
-  const leadProject = isDefaultAll ? filtered[0] : undefined;
-  const pairedFlagships = isDefaultAll ? filtered.slice(1, 3) : [];
-  const secondaryProjects = isDefaultAll ? filtered.slice(3) : [];
+  const flagshipProjects = isDefaultAll
+    ? filtered.filter((item) => item.featured)
+    : [];
+  const secondaryProjects = isDefaultAll
+    ? filtered.filter((item) => !item.featured)
+    : [];
 
   return (
     <section
@@ -41,25 +48,32 @@ export function ProjectsSection({
       className="border-b border-[var(--border-hairline)] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        {/* Section Header + Category Filters */}
+        {/* Section Header + Shared-Layout Category Filters */}
         <div className="flex flex-col gap-5">
-          <div>
-            <p className="font-mono text-[12px] text-[var(--text-muted)]">
-              <DecryptedText
-                text="01 · Selected work"
-                animateOn="view"
-                sequential
-                speed={14}
-                maxIterations={3}
-                characters="0123456789ABCDEF·/"
-              />
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--accent)]">
+                <DecryptedText
+                  text="Act III · Selected Work"
+                  animateOn="view"
+                  sequential
+                  speed={14}
+                  maxIterations={3}
+                  characters="0123456789ABCDEF·/"
+                />
+              </p>
+              <h2
+                id="work-heading"
+                className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]"
+              >
+                Shipped products and design studies
+              </h2>
+            </div>
+
+            <p className="font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
+              {filtered.length} {filtered.length === 1 ? "project" : "projects"}{" "}
+              shown
             </p>
-            <h2
-              id="work-heading"
-              className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]"
-            >
-              Shipped products and design studies
-            </h2>
           </div>
 
           <div
@@ -76,14 +90,24 @@ export function ProjectsSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
-                  className={`inline-flex h-9 items-center gap-2 rounded-[8px] border px-3 text-[13px] font-medium transition-colors duration-150 ${
+                  className={`relative inline-flex h-9 items-center gap-2 rounded-[8px] border px-3.5 text-[13px] font-medium transition-colors duration-150 ${
                     active
-                      ? "border-[var(--accent)] bg-[var(--bg-raised)] text-[var(--text-primary)]"
+                      ? "border-[var(--accent)] text-[var(--text-primary)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  <span>{category}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                  {active && (
+                    <motion.span
+                      layoutId="projects-filter-pill"
+                      transition={
+                        prefersReducedMotion ? { duration: 0 } : SPRING_PILL
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-[7px] bg-[var(--bg-raised)]"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
+                  <span className="relative z-10 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
                     {countFor(category)}
                   </span>
                 </button>
@@ -92,65 +116,80 @@ export function ProjectsSection({
           </div>
         </div>
 
-        {/* Varied editorial rhythm when "All" is active */}
-        {isDefaultAll ? (
-          <div className="mt-10 space-y-6">
-            {leadProject && (
-              <ProjectCard
-                project={leadProject}
-                layout="wide"
-                onOpenCaseStudy={onOpenCaseStudy}
-              />
-            )}
-
-            {pairedFlagships.length > 0 && (
-              <div className="grid gap-6 md:grid-cols-2">
-                {pairedFlagships.map((project) => (
-                  <ProjectCard
+        {/* Stacking Showcase ("All") vs Filtered Grid */}
+        <AnimatePresence mode="wait">
+          {isDefaultAll ? (
+            <motion.div
+              key="all-stacking-view"
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.28,
+                ease: EASE_EDITORIAL,
+              }}
+              className="mt-10"
+            >
+              {/* Flagship interactive stacking deck (sticky on desktop >= 768px, vertical stack on mobile) */}
+              <div className="space-y-6 md:space-y-10">
+                {flagshipProjects.map((project, index) => (
+                  <StackingProjectCard
                     key={project.slug}
                     project={project}
-                    layout="standard"
+                    index={index}
+                    total={flagshipProjects.length}
                     onOpenCaseStudy={onOpenCaseStudy}
                   />
                 ))}
               </div>
-            )}
 
-            {secondaryProjects.length > 0 && (
-              <div className="pt-4">
-                <div className="mb-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-6">
-                  <p className="font-mono text-[12px] text-[var(--text-muted)]">
-                    Design systems &amp; creative archive
-                  </p>
-                  <p className="font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
-                    {secondaryProjects.length} entries
-                  </p>
+              {/* Secondary Archive */}
+              {secondaryProjects.length > 0 && (
+                <div className="mt-14 pt-4">
+                  <div className="mb-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-6">
+                    <p className="font-mono text-[12px] text-[var(--text-muted)]">
+                      Design systems &amp; creative archive
+                    </p>
+                    <p className="font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
+                      {secondaryProjects.length} entries
+                    </p>
+                  </div>
+                  <div className="grid gap-6 md:grid-cols-2">
+                    {secondaryProjects.map((project) => (
+                      <ProjectCard
+                        key={project.slug}
+                        project={project}
+                        layout="compact"
+                        onOpenCaseStudy={onOpenCaseStudy}
+                      />
+                    ))}
+                  </div>
                 </div>
-                <div className="grid gap-6 md:grid-cols-2">
-                  {secondaryProjects.map((project) => (
-                    <ProjectCard
-                      key={project.slug}
-                      project={project}
-                      layout="compact"
-                      onOpenCaseStudy={onOpenCaseStudy}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {filtered.map((project) => (
-              <ProjectCard
-                key={project.slug}
-                project={project}
-                layout="standard"
-                onOpenCaseStudy={onOpenCaseStudy}
-              />
-            ))}
-          </div>
-        )}
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`filtered-${selectedCategory}`}
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.26,
+                ease: EASE_EDITORIAL,
+              }}
+              className="mt-10 grid gap-6 md:grid-cols-2"
+            >
+              {filtered.map((project) => (
+                <ProjectCard
+                  key={project.slug}
+                  project={project}
+                  layout="standard"
+                  onOpenCaseStudy={onOpenCaseStudy}
+                />
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { AcousticMonogram } from "@/components/brand/AcousticMonogram";
 import DecryptedText from "@/components/reactbits/DecryptedText";
 import { PROFILE } from "@/data/profile";
 
 const NAV_LINKS = [
+  { label: "Story", href: "/#story" },
   { label: "Work", href: "/#work" },
   { label: "Leadership", href: "/#leadership" },
   { label: "Credentials", href: "/#credentials" },
@@ -23,7 +25,21 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const { scrollTo } = useSmoothScroll();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleAnchorClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (pathname === "/" && href.startsWith("/#")) {
+      event.preventDefault();
+      setMobileOpen(false);
+      scrollTo(href.slice(1));
+    } else {
+      setMobileOpen(false);
+    }
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -74,6 +90,7 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={(event) => handleAnchorClick(event, item.href)}
               className="rounded-[8px] px-3 py-2 text-[14px] font-normal text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]"
             >
               {item.label}
@@ -162,7 +179,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(event) => handleAnchorClick(event, item.href)}
                   className="flex min-h-[44px] items-center justify-between rounded-[8px] px-3 text-[15px] text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-raised)]"
                 >
                   <span>{item.label}</span>

@@ -3,6 +3,7 @@ import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { PortfolioShellEffects } from "@/components/effects/PortfolioShellEffects";
 import { PROFILE } from "@/data/profile";
 
@@ -94,7 +95,9 @@ export default function RootLayout({
         </a>
         <ThemeProvider>
           <MotionProvider>
-            <PortfolioShellEffects>{children}</PortfolioShellEffects>
+            <SmoothScrollProvider>
+              <PortfolioShellEffects>{children}</PortfolioShellEffects>
+            </SmoothScrollProvider>
           </MotionProvider>
         </ThemeProvider>
       </body>

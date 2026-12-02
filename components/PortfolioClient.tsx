@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { ProjectItem } from "@/types/portfolio";
+import { WelcomeProvider } from "@/components/motion/WelcomeCurtain";
 import { HeroSection } from "@/components/hero/HeroSection";
+import { StoryActSection } from "@/components/sections/StoryActSection";
 import { ProjectsSection } from "@/components/projects/ProjectsSection";
 import { CaseStudyDrawer } from "@/components/projects/CaseStudyDrawer";
 import { CapabilitiesSection } from "@/components/sections/CapabilitiesSection";
@@ -23,28 +25,37 @@ export function PortfolioClient({ projects }: PortfolioClientProps) {
     projects.find((project) => project.slug === activeSlug) ?? null;
 
   return (
-    <>
+    <WelcomeProvider>
       <main id="main-content">
+        {/* Act 1 — Hero Entrance */}
         <HeroSection
           featuredProjects={featuredProjects}
           onInspectProject={setActiveSlug}
         />
+
+        {/* Act 2 — Story / About Scrollytelling Reveal */}
+        <StoryActSection />
+
+        {/* Act 3 — Featured Projects (Stacking Cards & Shared-Layout Filters) */}
         <ProjectsSection
           projects={projects}
           onOpenCaseStudy={setActiveSlug}
         />
+
+        {/* Supporting Proof & Creative Craft */}
         <CapabilitiesSection />
         <CampusLeadershipSection />
         <CredentialsSection />
         <AboutCreativeSection />
       </main>
 
+      {/* Act 4 — Contact Finale */}
       <ContactFooter />
 
       <CaseStudyDrawer
         project={activeProject}
         onClose={() => setActiveSlug(null)}
       />
-    </>
+    </WelcomeProvider>
   );
 }
