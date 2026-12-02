@@ -34,72 +34,187 @@ const BLACK_NOTES = PIANO_NOTES.filter((n) => n.isBlack);
 
 export function PianoHarmonicStudio() {
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const decayEndRef = useRef<number>(0);
+
   const [activeNote, setActiveNote] = useState<PianoNote>(PIANO_NOTES[0]);
   const [pressedKey, setPressedKey] = useState<string | null>(null);
 
+  const drawFlatBaseline = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+
+    if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.beginPath();
+    ctx.moveTo(0, height / 2);
+    ctx.lineTo(width, height / 2);
+    ctx.strokeStyle = "rgba(212, 155, 84, 0.28)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+  }, []);
+
+  const startWaveformLoop = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    const renderFrame = () => {
+      const canvas = canvasRef.current;
+      const analyser = analyserRef.current;
+      if (!canvas || !analyser) return;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+
+      const bufferLength = analyser.fftSize;
+      const dataArray = new Uint8Array(bufferLength);
+      analyser.getByteTimeDomainData(dataArray);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const accent =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--accent")
+          .trim() || "#d49b54";
+
+      ctx.lineWidth = 1.75;
+      ctx.strokeStyle = accent;
+      ctx.beginPath();
+
+      const sliceWidth = width / bufferLength;
+      let x = 0;
+      for (let i = 0; i < bufferLength; i++) {
+        const v = (dataArray[i] - 128) / 128;
+        const y = height / 2 + v * (height * 1.45);
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+        x += sliceWidth;
+      }
+      ctx.stroke();
+
+      if (performance.now() < decayEndRef.current) {
+        rafRef.current = requestAnimationFrame(renderFrame);
+      } else {
+        rafRef.current = null;
+        drawFlatBaseline();
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(renderFrame);
+  }, [drawFlatBaseline]);
+
   useEffect(() => {
+    drawFlatBaseline();
+    window.addEventListener("resize", drawFlatBaseline);
     return () => {
+      window.removeEventListener("resize", drawFlatBaseline);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
       if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
         void audioCtxRef.current.close();
       }
     };
-  }, []);
+  }, [drawFlatBaseline]);
 
-  const playNote = useCallback((item: PianoNote) => {
-    setActiveNote(item);
-    setPressedKey(item.note);
-    window.setTimeout(() => {
-      setPressedKey((curr) => (curr === item.note ? null : curr));
-    }, 220);
+  const playNote = useCallback(
+    (item: PianoNote) => {
+      setActiveNote(item);
+      setPressedKey(item.note);
+      window.setTimeout(() => {
+        setPressedKey((curr) => (curr === item.note ? null : curr));
+      }, 220);
 
-    if (typeof window === "undefined") return;
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioContextClass) return;
+      if (typeof window === "undefined") return;
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
+      if (!AudioContextClass) return;
 
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioContextClass();
-    }
-    const ctx = audioCtxRef.current;
-    if (ctx.state === "suspended") {
-      void ctx.resume();
-    }
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioContextClass();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        void ctx.resume();
+      }
 
-    const now = ctx.currentTime;
-    const gain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(item.freq * 4.5, now);
-    filter.frequency.exponentialRampToValueAtTime(item.freq * 1.4, now + 0.9);
+      if (!analyserRef.current) {
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 512;
+        analyser.connect(ctx.destination);
+        analyserRef.current = analyser;
+      }
 
-    const fundamental = ctx.createOscillator();
-    fundamental.type = "triangle";
-    fundamental.frequency.setValueAtTime(item.freq, now);
+      const now = ctx.currentTime;
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(item.freq * 4.5, now);
+      filter.frequency.exponentialRampToValueAtTime(item.freq * 1.4, now + 0.9);
 
-    const overtone = ctx.createOscillator();
-    overtone.type = "sine";
-    overtone.frequency.setValueAtTime(item.freq * 2, now);
+      const fundamental = ctx.createOscillator();
+      fundamental.type = "triangle";
+      fundamental.frequency.setValueAtTime(item.freq, now);
 
-    const overtoneGain = ctx.createGain();
-    overtoneGain.gain.setValueAtTime(0.18, now);
+      const overtone = ctx.createOscillator();
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(item.freq * 2, now);
 
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, now);
 
-    fundamental.connect(filter);
-    overtone.connect(overtoneGain);
-    overtoneGain.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
 
-    fundamental.start(now);
-    overtone.start(now);
-    fundamental.stop(now + 1.2);
-    overtone.stop(now + 1.2);
-  }, []);
+      fundamental.connect(filter);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(filter);
+      filter.connect(gain);
+      gain.connect(analyserRef.current);
+
+      fundamental.start(now);
+      overtone.start(now);
+      fundamental.stop(now + 1.2);
+      overtone.stop(now + 1.2);
+
+      decayEndRef.current = performance.now() + 1250;
+      startWaveformLoop();
+    },
+    [startWaveformLoop]
+  );
 
   const handleContainerKeyDown = (event: React.KeyboardEvent) => {
     const key = event.key.toUpperCase();
@@ -115,16 +230,16 @@ export function PianoHarmonicStudio() {
       tabIndex={0}
       onKeyDown={handleContainerKeyDown}
       aria-label="Interactive one-octave acoustic piano keyboard. Click keys or focus and press keys A through K to play."
-      className="rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 focus:border-[var(--accent)] sm:p-6"
+      className="rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 focus:border-[var(--accent)]"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="inline-flex items-center gap-2 font-mono text-[12px] text-[var(--text-muted)]">
-            <Volume2 size={15} strokeWidth={1.5} className="text-[var(--accent)]" />
+            <Volume2 size={16} strokeWidth={1.5} className="text-[var(--accent)]" />
             <span>Acoustic study · C4–C5</span>
           </div>
           <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
-            Tap any key (or press A–K) to hear synthesized warm acoustic tone and inspect harmonic ratios.
+            Tap any key (or press A–K) to hear synthesized acoustic tone and watch the live harmonic wave.
           </p>
         </div>
 
@@ -132,7 +247,7 @@ export function PianoHarmonicStudio() {
           href={PROFILE.links.piano}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-3 py-1.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-raised)] px-3 py-2 text-[13px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
           <span>trivmuse recordings</span>
           <ArrowUpRight size={14} strokeWidth={1.5} />
@@ -140,10 +255,10 @@ export function PianoHarmonicStudio() {
       </div>
 
       {/* Live harmonic telemetry readout */}
-      <div className="mt-4 grid grid-cols-3 gap-3 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-deep)] p-3.5">
+      <div className="mt-4 grid grid-cols-2 gap-3 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-deep)] p-4 sm:grid-cols-3">
         <div>
           <p className="font-mono text-[11px] text-[var(--text-muted)]">Note</p>
-          <p className="mt-0.5 font-mono text-[18px] font-medium tabular-nums text-[var(--text-primary)]">
+          <p className="mt-1 font-mono text-[16px] font-medium tabular-nums text-[var(--text-primary)] sm:text-[18px]">
             {activeNote.note}
           </p>
         </div>
@@ -151,22 +266,31 @@ export function PianoHarmonicStudio() {
           <p className="font-mono text-[11px] text-[var(--text-muted)]">
             Frequency
           </p>
-          <p className="mt-0.5 font-mono text-[18px] font-medium tabular-nums text-[var(--accent)]">
+          <p className="mt-1 whitespace-nowrap font-mono text-[16px] font-medium tabular-nums text-[var(--accent)] sm:text-[18px]">
             {activeNote.freq.toFixed(2)} Hz
           </p>
         </div>
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <p className="font-mono text-[11px] text-[var(--text-muted)]">
             Interval
           </p>
-          <p className="mt-0.5 truncate font-mono text-[13px] font-medium text-[var(--text-secondary)]">
+          <p className="mt-1 font-mono text-[13px] font-medium text-[var(--text-secondary)]">
             {activeNote.interval}
           </p>
         </div>
       </div>
 
+      {/* Live Web Audio Waveform Canvas */}
+      <div className="mt-3 overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-deep)] px-3 py-2">
+        <canvas
+          ref={canvasRef}
+          aria-label="Live acoustic harmonic waveform oscilloscope"
+          className="block h-12 w-full"
+        />
+      </div>
+
       {/* 1-Octave tactile keyboard */}
-      <div className="relative mt-4 h-36 select-none overflow-hidden rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-deep)] p-1.5">
+      <div className="relative mt-4 h-36 select-none overflow-hidden rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-deep)] p-2">
         <div className="grid h-full grid-cols-8 gap-1">
           {WHITE_NOTES.map((item) => {
             const isPressed = pressedKey === item.note;
@@ -209,7 +333,7 @@ export function PianoHarmonicStudio() {
               }}
               aria-label={`Play ${item.note} (${item.freq} Hz)`}
               style={{ left: `${item.leftPercent}%` }}
-              className={`absolute top-1.5 z-10 flex h-[56%] w-[8.5%] flex-col items-center justify-end rounded-b-[6px] border pb-1.5 transition-colors duration-150 ${
+              className={`absolute top-2 z-10 flex h-[56%] w-[8.5%] flex-col items-center justify-end rounded-b-[6px] border pb-2 transition-colors duration-150 ${
                 isPressed
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                   : "border-[var(--border-strong)] bg-[#0f0e0d] text-[#a39c91] hover:bg-[#23201c]"

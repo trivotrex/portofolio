@@ -43,14 +43,36 @@ export interface CapabilityGroup {
   items: string[];
 }
 
+export type AchievementCategory =
+  | "Google for Education"
+  | "IBM SkillsBuild"
+  | "Competitions & Assessments";
+
 export interface AchievementItem {
   id: string;
   title: string;
   issuer: string;
+  category: AchievementCategory;
+  issuedDate: string;
+  validThrough?: string;
   year: string;
+  credentialBadge?: string;
   summary: string;
   imageSrc: string;
   imageAlt: string;
+  verifyUrl?: string;
+}
+
+export interface CommitteeItem {
+  id: string;
+  shortCode: string;
+  organization: string;
+  fullName: string;
+  role: string;
+  period: string;
+  institution: string;
+  summary: string;
+  focusAreas: string[];
 }
 
 export interface ProfileConfig {
@@ -75,5 +97,6 @@ export interface ProfileConfig {
   };
   aboutParagraphs: string[];
   capabilities: CapabilityGroup[];
+  committees: CommitteeItem[];
   achievements: AchievementItem[];
 }

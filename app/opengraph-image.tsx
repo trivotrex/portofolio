@@ -22,20 +22,35 @@ export default function OpenGraphImage() {
           border: "1px solid rgba(239, 233, 222, 0.08)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
           <div
             style={{
               display: "flex",
-              width: "12px",
-              height: "12px",
-              borderRadius: "9999px",
-              backgroundColor: "#d49b54",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "40px",
+              height: "40px",
+              borderRadius: "10px",
+              backgroundColor: "#1c1a18",
+              border: "1px solid rgba(239, 233, 222, 0.16)",
             }}
-          />
-          <span style={{ fontSize: "24px", color: "#efe9de" }}>
+          >
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <rect x="6" y="7" width="3" height="18" rx="1.2" fill="#efe9de" />
+              <path
+                d="M9 8L23 24"
+                stroke="#efe9de"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+              <rect x="23" y="13" width="3" height="12" rx="1.2" fill="#efe9de" />
+              <circle cx="24.5" cy="8.5" r="2.6" fill="#d49b54" />
+            </svg>
+          </div>
+          <span style={{ fontSize: "24px", color: "#efe9de", fontWeight: 500 }}>
             {PROFILE.handle}
           </span>
-          <span style={{ fontSize: "20px", color: "#8a847a", marginLeft: "12px" }}>
+          <span style={{ fontSize: "20px", color: "#8a847a", marginLeft: "8px" }}>
             {`· ${PROFILE.location}`}
           </span>
         </div>
@@ -59,10 +74,10 @@ export default function OpenGraphImage() {
               fontSize: "24px",
               color: "#aaa398",
               lineHeight: 1.45,
-              maxWidth: "860px",
+              maxWidth: "900px",
             }}
           >
-            {`${PROFILE.name} — Information Systems & Data Science, Full-Stack Engineering, and Classical Piano Craft.`}
+            {`${PROFILE.name} — Universitas Ciputra Diamond Scholar, Full-Stack & Data Science, Classical Piano Craft.`}
           </div>
         </div>
 
@@ -77,7 +92,7 @@ export default function OpenGraphImage() {
             color: "#8a847a",
           }}
         >
-          <span>SkillForge · Waygo · Unfoldly</span>
+          <span>SkillForge · Waygo · Unfoldly · UCDC · FYP · UCIC</span>
           <span style={{ color: "#d49b54" }}>{PROFILE.email}</span>
         </div>
       </div>

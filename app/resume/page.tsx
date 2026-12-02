@@ -8,23 +8,23 @@ import { PROJECTS } from "@/data/projects";
 
 export const metadata: Metadata = {
   title: "Resume",
-  description: `Curriculum vitae and technical resume for ${PROFILE.name} — Data Science, Full-Stack Engineering, and Creative Craft.`,
+  description: `Curriculum vitae and technical resume for ${PROFILE.name} — Data Science, Full-Stack Engineering, Universitas Ciputra Leadership, and Certifications.`,
 };
 
 export default function ResumePage() {
   const shippedProjects = PROJECTS.filter((p) => p.featured);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div className="min-h-screen bg-[var(--bg-page)] pb-24 text-[var(--text-primary)]">
       <Navbar />
 
       <main id="main-content" className="mx-auto max-w-4xl px-6 py-10 lg:px-8 lg:py-14">
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-card)] px-3.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-10 items-center gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 text-[13px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
-            <ArrowLeft size={15} strokeWidth={1.5} />
+            <ArrowLeft size={16} strokeWidth={1.5} />
             <span>Back to portfolio</span>
           </Link>
 
@@ -98,6 +98,33 @@ export default function ResumePage() {
             </p>
           </section>
 
+          {/* Campus Leadership & Committees */}
+          <section className="mt-6 border-b border-[var(--border-hairline)] pb-6">
+            <h2 className="font-mono text-[12px] text-[var(--text-muted)]">
+              Campus leadership &amp; committees (Universitas Ciputra)
+            </h2>
+            <div className="mt-4 space-y-4">
+              {PROFILE.committees.map((committee) => (
+                <div key={committee.id}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-[15px] font-medium text-[var(--text-primary)]">
+                      {committee.fullName}{" "}
+                      <span className="font-normal text-[var(--accent)]">
+                        — {committee.role}
+                      </span>
+                    </h3>
+                    <span className="font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
+                      {committee.institution} · {committee.period}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+                    {committee.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* Selected Shipped Projects */}
           <section className="mt-6 border-b border-[var(--border-hairline)] pb-6">
             <h2 className="font-mono text-[12px] text-[var(--text-muted)]">
@@ -160,9 +187,9 @@ export default function ResumePage() {
           {/* Credentials & Honors */}
           <section className="mt-6">
             <h2 className="font-mono text-[12px] text-[var(--text-muted)]">
-              Credentials &amp; honors
+              Verified certifications &amp; honors ({PROFILE.achievements.length})
             </h2>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 space-y-2.5">
               {PROFILE.achievements.map((item) => (
                 <li
                   key={item.id}
@@ -171,11 +198,23 @@ export default function ResumePage() {
                   <span className="font-medium text-[var(--text-primary)]">
                     {item.title}{" "}
                     <span className="font-normal text-[var(--text-secondary)]">
-                      — {item.summary}
+                      — {item.issuer}
+                      {item.validThrough ? ` (Valid through ${item.validThrough})` : ""}
                     </span>
                   </span>
-                  <span className="shrink-0 font-mono text-[12px] text-[var(--text-muted)]">
-                    {item.issuer}
+                  <span className="shrink-0 font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
+                    {item.verifyUrl ? (
+                      <a
+                        href={item.verifyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[var(--accent)] hover:underline"
+                      >
+                        {item.issuedDate} · Credly
+                      </a>
+                    ) : (
+                      item.issuedDate
+                    )}
                   </span>
                 </li>
               ))}

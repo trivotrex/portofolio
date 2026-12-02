@@ -3,6 +3,7 @@ import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { PortfolioShellEffects } from "@/components/effects/PortfolioShellEffects";
 import { PROFILE } from "@/data/profile";
 
 const instrumentSans = Instrument_Sans({
@@ -38,6 +39,8 @@ export const metadata: Metadata = {
     "Waygo",
     "Unfoldly",
     "Universitas Ciputra",
+    "UCDC",
+    "UCIC",
   ],
   authors: [{ name: PROFILE.name }],
   openGraph: {
@@ -90,7 +93,9 @@ export default function RootLayout({
           Skip to main content
         </a>
         <ThemeProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <MotionProvider>
+            <PortfolioShellEffects>{children}</PortfolioShellEffects>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

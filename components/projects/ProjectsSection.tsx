@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PROJECT_CATEGORIES } from "@/data/projects";
 import type { ProjectCategory, ProjectItem } from "@/types/portfolio";
 import { ProjectCard } from "@/components/projects/ProjectCard";
+import DecryptedText from "@/components/reactbits/DecryptedText";
 
 interface ProjectsSectionProps {
   projects: ProjectItem[];
@@ -44,11 +45,18 @@ export function ProjectsSection({
         <div className="flex flex-col gap-5">
           <div>
             <p className="font-mono text-[12px] text-[var(--text-muted)]">
-              01 · Selected work
+              <DecryptedText
+                text="01 · Selected work"
+                animateOn="view"
+                sequential
+                speed={14}
+                maxIterations={3}
+                characters="0123456789ABCDEF·/"
+              />
             </p>
             <h2
               id="work-heading"
-              className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[34px]"
+              className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]"
             >
               Shipped products and design studies
             </h2>
@@ -68,7 +76,7 @@ export function ProjectsSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
-                  className={`inline-flex min-h-[36px] items-center gap-2 rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+                  className={`inline-flex h-9 items-center gap-2 rounded-[8px] border px-3 text-[13px] font-medium transition-colors duration-150 ${
                     active
                       ? "border-[var(--accent)] bg-[var(--bg-raised)] text-[var(--text-primary)]"
                       : "border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"

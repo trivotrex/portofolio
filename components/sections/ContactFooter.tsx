@@ -3,9 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, FileText, Mail } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import { PROFILE } from "@/data/profile";
+import { useTheme } from "@/components/providers/ThemeProvider";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
+import Magnet from "@/components/reactbits/Magnet";
+import DecryptedText from "@/components/reactbits/DecryptedText";
 
 export function ContactFooter() {
+  const { theme } = useTheme();
+  const prefersReducedMotion = useReducedMotion() ?? false;
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -19,15 +26,33 @@ export function ContactFooter() {
   };
 
   return (
-    <footer id="contact" className="py-16 sm:py-20">
+    <footer id="contact" className="pb-28 pt-16 sm:pt-20 md:pb-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-6 sm:p-10">
+        <SpotlightCard
+          spotlightColor={
+            theme === "dark"
+              ? "rgba(212, 155, 84, 0.13)"
+              : "rgba(154, 99, 31, 0.09)"
+          }
+          intensity={0.7}
+          spotlightSize={440}
+          borderGlow={0.35}
+          theme={theme}
+          className="!rounded-[16px] !border !border-[var(--border-hairline)] !bg-[var(--bg-card)] !p-6 sm:!p-10"
+        >
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
             <div className="min-w-0 lg:col-span-7">
               <p className="font-mono text-[12px] text-[var(--text-muted)]">
-                04 · Contact
+                <DecryptedText
+                  text="06 · Contact"
+                  animateOn="view"
+                  sequential
+                  speed={14}
+                  maxIterations={3}
+                  characters="0123456789ABCDEF·/"
+                />
               </p>
-              <h2 className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[34px]">
+              <h2 className="mt-2 text-[28px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[36px]">
                 Let&apos;s build something thoughtful
               </h2>
               <p className="mt-3 max-w-xl text-[15px] leading-[1.6] text-[var(--text-secondary)]">
@@ -35,27 +60,34 @@ export function ContactFooter() {
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[var(--text-primary)] px-4 text-[14px] font-medium text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                <Magnet
+                  padding={44}
+                  magnetStrength={6}
+                  maxOffset={8}
+                  disabled={prefersReducedMotion}
                 >
-                  {copied ? (
-                    <>
-                      <Check size={16} strokeWidth={1.5} />
-                      <span>Copied {PROFILE.email}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={16} strokeWidth={1.5} />
-                      <span>Copy {PROFILE.email}</span>
-                    </>
-                  )}
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex h-12 items-center gap-2 rounded-[8px] bg-[var(--text-primary)] px-5 text-[14px] font-medium text-[var(--bg-page)] shadow-[var(--highlight-top)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check size={16} strokeWidth={1.5} />
+                        <span>Copied {PROFILE.email}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={16} strokeWidth={1.5} />
+                        <span>Copy {PROFILE.email}</span>
+                      </>
+                    )}
+                  </button>
+                </Magnet>
 
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="inline-flex h-11 items-center gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-raised)] px-4 text-[14px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)]"
+                  className="inline-flex h-12 items-center gap-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--bg-raised)] px-5 text-[14px] font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)]"
                 >
                   <Mail size={16} strokeWidth={1.5} />
                   <span>Open mail app</span>
@@ -63,7 +95,7 @@ export function ContactFooter() {
               </div>
             </div>
 
-            <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-5">
+            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
               <a
                 href={PROFILE.links.github}
                 target="_blank"
@@ -103,14 +135,14 @@ export function ContactFooter() {
               </Link>
             </div>
           </div>
-        </div>
+        </SpotlightCard>
 
         {/* Minimal footer bar */}
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-hairline)] pt-6 font-mono text-[12px] text-[var(--text-muted)] sm:flex-row sm:items-center">
           <p>
             © 2026 {PROFILE.name} · {PROFILE.handle}
           </p>
-          <p>Built with Next.js, TypeScript &amp; Tailwind CSS</p>
+          <p>Built with Next.js, TypeScript, Tailwind CSS &amp; React Bits</p>
         </div>
       </div>
     </footer>

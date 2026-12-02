@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Image from "next/image";
-import { X } from "lucide-react";
+import { ExternalLink, ShieldCheck, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { AchievementItem } from "@/types/portfolio";
 
@@ -49,7 +49,7 @@ export function CertificateModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: EASE }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
           />
 
           <motion.div
@@ -57,9 +57,9 @@ export function CertificateModal({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.22, ease: EASE }}
-            className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--shadow-floating)]"
+            className="relative z-10 w-full max-w-2xl overflow-hidden rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-card)] shadow-[var(--shadow-floating)]"
           >
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-deep)] px-5 py-3.5">
+            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-deep)] px-5 py-4">
               <div>
                 <h3
                   id="certificate-modal-title"
@@ -67,8 +67,11 @@ export function CertificateModal({
                 >
                   {achievement.title}
                 </h3>
-                <p className="font-mono text-[12px] text-[var(--text-muted)]">
-                  {achievement.issuer} · {achievement.year}
+                <p className="mt-0.5 font-mono text-[12px] text-[var(--text-muted)]">
+                  {achievement.issuer} · Issued {achievement.issuedDate}
+                  {achievement.validThrough
+                    ? ` · Valid through ${achievement.validThrough}`
+                    : ""}
                 </p>
               </div>
               <button
@@ -81,19 +84,34 @@ export function CertificateModal({
               </button>
             </div>
 
-            <div className="relative aspect-[16/10] w-full bg-[var(--bg-deep)]">
+            <div className="relative aspect-[16/10] w-full bg-[var(--bg-deep)] p-4">
               <Image
                 src={achievement.imageSrc}
                 alt={achievement.imageAlt}
                 fill
                 sizes="(max-width: 768px) 95vw, 672px"
-                className="object-contain p-3"
+                className="rounded-[8px] object-contain p-4"
               />
             </div>
 
-            <p className="border-t border-[var(--border-hairline)] px-5 py-4 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
-              {achievement.summary}
-            </p>
+            <div className="flex flex-col justify-between gap-4 border-t border-[var(--border-hairline)] px-5 py-4 sm:flex-row sm:items-center">
+              <p className="text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+                {achievement.summary}
+              </p>
+
+              {achievement.verifyUrl ? (
+                <a
+                  href={achievement.verifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[8px] bg-[var(--text-primary)] px-4 text-[13px] font-medium text-[var(--bg-page)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                >
+                  <ShieldCheck size={16} strokeWidth={1.5} />
+                  <span>Verify on Credly</span>
+                  <ExternalLink size={14} strokeWidth={1.5} />
+                </a>
+              ) : null}
+            </div>
           </motion.div>
         </div>
       )}

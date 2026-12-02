@@ -6,11 +6,14 @@ import { usePathname } from "next/navigation";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { AcousticMonogram } from "@/components/brand/AcousticMonogram";
+import DecryptedText from "@/components/reactbits/DecryptedText";
 import { PROFILE } from "@/data/profile";
 
 const NAV_LINKS = [
   { label: "Work", href: "/#work" },
-  { label: "Capabilities", href: "/#capabilities" },
+  { label: "Leadership", href: "/#leadership" },
+  { label: "Credentials", href: "/#credentials" },
   { label: "About", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ] as const;
@@ -51,13 +54,18 @@ export function Navbar() {
       >
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-[17px] font-medium tracking-[-0.01em] text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent)]"
+          className="inline-flex items-center gap-3 text-[16px] font-medium tracking-[-0.01em] text-[var(--text-primary)] transition-colors duration-150 hover:text-[var(--accent)]"
         >
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
+          <AcousticMonogram className="h-7 w-7 shrink-0" />
+          <DecryptedText
+            text={PROFILE.handle}
+            animateOn="hover"
+            speed={35}
+            maxIterations={8}
+            sequential
+            className="text-[var(--text-primary)]"
+            encryptedClassName="text-[var(--accent)]"
           />
-          <span>{PROFILE.handle}</span>
         </Link>
 
         {/* Desktop navigation */}
@@ -112,7 +120,7 @@ export function Navbar() {
             aria-label={
               theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
             }
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
             {theme === "dark" ? (
               <Sun size={18} strokeWidth={1.5} />
@@ -127,7 +135,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
           >
             {mobileOpen ? (
               <X size={18} strokeWidth={1.5} />

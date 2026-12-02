@@ -6,6 +6,8 @@ import { HeroSection } from "@/components/hero/HeroSection";
 import { ProjectsSection } from "@/components/projects/ProjectsSection";
 import { CaseStudyDrawer } from "@/components/projects/CaseStudyDrawer";
 import { CapabilitiesSection } from "@/components/sections/CapabilitiesSection";
+import { CampusLeadershipSection } from "@/components/sections/CampusLeadershipSection";
+import { CredentialsSection } from "@/components/sections/CredentialsSection";
 import { AboutCreativeSection } from "@/components/sections/AboutCreativeSection";
 import { ContactFooter } from "@/components/sections/ContactFooter";
 
@@ -32,6 +34,8 @@ export function PortfolioClient({ projects }: PortfolioClientProps) {
           onOpenCaseStudy={setActiveSlug}
         />
         <CapabilitiesSection />
+        <CampusLeadershipSection />
+        <CredentialsSection />
         <AboutCreativeSection />
       </main>
 

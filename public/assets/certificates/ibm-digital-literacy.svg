@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="1200" height="850">
+  <!-- IBM Blue Frame -->
+  <rect width="1200" height="850" fill="#1b3296"/>
+  <rect x="44" y="44" width="1112" height="762" fill="#ffffff" stroke="#a6b0c3" stroke-width="6"/>
+
+  <!-- Header copy -->
+  <text x="86" y="128" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="31" font-weight="400" fill="#111111">In recognition of the commitment to achieve</text>
+  <text x="86" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="31" font-weight="400" fill="#111111">professional excellence</text>
+
+  <!-- Top-Right IBM SkillsBuild Digital Literacy Badge -->
+  <g transform="translate(960, 82)">
+    <rect width="148" height="148" fill="#8ee3ef"/>
+    <text x="10" y="20" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#0d1b2a">Digital Literacy</text>
+    <text x="10" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="8" font-weight="600" fill="#1f2937">IBM SkillsBuild</text>
+    <rect x="0" y="90" width="52" height="18" fill="#32b5ad"/>
+    <rect x="52" y="90" width="48" height="18" fill="#19968f"/>
+    <rect x="100" y="90" width="48" height="18" fill="#0d7c78"/>
+    <rect x="0" y="108" width="148" height="40" fill="#08575a"/>
+    <rect x="12" y="116" width="22" height="16" rx="2" fill="none" stroke="#9be7e2" stroke-width="1.5"/>
+    <line x1="18" y1="136" x2="28" y2="136" stroke="#9be7e2" stroke-width="1.5"/>
+    <text x="114" y="138" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#9be7e2">IBM</text>
+  </g>
+
+  <!-- Recipient Name -->
+  <text x="88" y="342" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="66" font-weight="400" fill="#111111">Nathaniel Bonafena</text>
+
+  <text x="88" y="424" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="22" fill="#222222">Has successfully satisfied the requirements for:</text>
+  <line x1="88" y1="468" x2="1104" y2="468" stroke="#8097c4" stroke-width="2"/>
+
+  <text x="90" y="556" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="42" font-weight="400" fill="#111111">Digital Literacy</text>
+  <line x1="88" y1="606" x2="1104" y2="606" stroke="#8097c4" stroke-width="2"/>
+
+  <!-- QR Verification Placeholder Pattern -->
+  <g transform="translate(114, 658)">
+    <rect width="78" height="78" fill="#ffffff"/>
+    <rect x="0" y="0" width="22" height="22" fill="none" stroke="#111111" stroke-width="4"/>
+    <rect x="6" y="6" width="10" height="10" fill="#111111"/>
+    <rect x="56" y="0" width="22" height="22" fill="none" stroke="#111111" stroke-width="4"/>
+    <rect x="62" y="6" width="10" height="10" fill="#111111"/>
+    <rect x="0" y="56" width="22" height="22" fill="none" stroke="#111111" stroke-width="4"/>
+    <rect x="6" y="62" width="10" height="10" fill="#111111"/>
+    <rect x="28" y="4" width="8" height="8" fill="#111111"/><rect x="42" y="10" width="8" height="8" fill="#111111"/>
+    <rect x="28" y="24" width="12" height="8" fill="#111111"/><rect x="46" y="28" width="10" height="10" fill="#111111"/>
+    <rect x="8" y="32" width="10" height="12" fill="#111111"/><rect x="26" y="42" width="14" height="10" fill="#111111"/>
+    <rect x="50" y="46" width="16" height="8" fill="#111111"/><rect x="34" y="60" width="12" height="12" fill="#111111"/>
+    <rect x="56" y="62" width="16" height="10" fill="#111111"/>
+  </g>
+
+  <text x="234" y="658" font-family="system-ui, -apple-system, sans-serif" font-size="20" fill="#1f2937">Issued on: Oct 16, 2026</text>
+  <text x="234" y="688" font-family="system-ui, -apple-system, sans-serif" font-size="20" fill="#1f2937">Issued by: IBM SkillsBuild</text>
+  <text x="234" y="750" font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#374151">Verify: https://www.credly.com/badges/af398380-8655-4118-aa75-04757c80fe83</text>
+
+  <!-- IBM 8-Bar Striped Logo -->
+  <g transform="translate(972, 692)">
+    <defs>
+      <clipPath id="ibmClip1">
+        <text x="0" y="48" font-family="Georgia, 'Times New Roman', serif" font-size="60" font-weight="900" letter-spacing="3">IBM</text>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#ibmClip1)">
+      <rect x="0" y="0" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="7" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="14" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="21" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="28" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="35" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="42" width="140" height="4" fill="#2c63b8"/>
+      <rect x="0" y="49" width="140" height="4" fill="#2c63b8"/>
+    </g>
+  </g>
+</svg>

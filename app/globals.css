@@ -15,6 +15,7 @@
   --accent: #d49b54;
   --accent-ink: #161513;
   --positive: #4cc38a;
+  --spotlight-tint: rgba(212, 155, 84, 0.13);
   --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow-floating: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
@@ -33,6 +34,7 @@
   --accent: #9a631f;
   --accent-ink: #fdfbf7;
   --positive: #16a34a;
+  --spotlight-tint: rgba(154, 99, 31, 0.09);
   --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --shadow-floating: 0 12px 32px rgba(31, 27, 22, 0.08);
 }
