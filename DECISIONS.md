@@ -31,3 +31,11 @@
 ## 8. Lazy Three.js Chunk Isolation (`lib/cameraSpline.ts`)
 - **Decision:** Extracted `createCameraSplines()` into `lib/cameraSpline.ts` and removed `import * as THREE from "three"` from `lib/scroll.ts` and `components/hud/Preloader.tsx`.
 - **Rationale:** Kept Three.js strictly inside dynamically imported canvas chunks (`SceneRoot`, `HarmonicWavePlane`), cutting initial First Load JS on `/` from `282 kB` down to `179 kB` (`-103 kB`), `/projects/[slug]` from `224 kB` to `121 kB`, and `/resume` from `217 kB` to `115 kB`.
+
+## 9. Self-Hosted Variable Fonts via `next/font/local`
+- **Decision:** Replaced `next/font/google` (`Space_Grotesk`, `JetBrains_Mono`) with self-hosted `latin` variable `.woff2` files in `app/fonts/` loaded via `next/font/local` in `app/layout.tsx`, and bound `--font-mono` to `--font-code` in `app/globals.css`.
+- **Rationale:** Eliminated intermittent Vercel CI build crashes caused by Google Fonts returning extensionless `/l/font?kit=` URLs to `next/font/google` (`vercel/next.js#99114`, observed on `dpl_Gf43Hj9XiXfVMGErBnQcGe7NUQxB`) while ensuring zero runtime network calls to external font CDNs and fixing the `--font-mono` CSS custom-property self-reference.
+
+## 10. Next.js `16.5.1` & Native ESLint 9 Flat Config Upgrade
+- **Decision:** Upgraded `next` and `eslint-config-next` to `16.5.1`, migrated `eslint.config.mjs` to native `eslint/config` + `eslint-config-next/core-web-vitals` & `eslint-config-next/typescript`, replaced effect-based external store sync with `useSyncExternalStore` (`lib/hooks.ts`), and moved mutable Three.js materials/uniforms to JSX refs in R3F canvas modules.
+- **Rationale:** Picks up Next.js 16 Turbopack production builds, removes `@eslint/eslintrc` `FlatCompat` overhead, and satisfies React 19 / `eslint-plugin-react-hooks@7` immutability and ref rules without `eslint-disable` bypasses.

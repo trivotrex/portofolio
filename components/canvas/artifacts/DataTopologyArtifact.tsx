@@ -19,50 +19,67 @@ interface DataTopologyArtifactProps {
   detail: DeviceTierConfig["geometryDetail"];
 }
 
+function updateTopologyUniforms(
+  uniforms: Record<string, THREE.IUniform>,
+  time: number,
+  mix: number,
+  hover: number
+) {
+  uniforms.uTime.value = time;
+  uniforms.uThemeMix.value = mix;
+  uniforms.uHover.value = hover;
+}
+
 export function DataTopologyArtifact({
   slug,
   detail,
 }: DataTopologyArtifactProps) {
   const rootRef = useRef<THREE.Group>(null);
+  const terrainMatRef = useRef<THREE.ShaderMaterial>(null);
+  const pointsMatRef = useRef<THREE.ShaderMaterial>(null);
+  const boxMatRef = useRef<THREE.LineBasicMaterial>(null);
   const hoverSmoothRef = useRef(0);
 
-  const uniforms = useMemo(() => createDataTopologyUniforms(), []);
-
-  const assets = useMemo(() => {
-    const segs = detail === "high" ? 64 : 40;
-    const terrainGeo = new THREE.PlaneGeometry(2.6, 2.6, segs, segs);
-    const terrainMat = new THREE.ShaderMaterial({
-      uniforms,
+  const terrainShaderArgs = useMemo(
+    () => ({
+      uniforms: createDataTopologyUniforms(),
       vertexShader: dataTopologyVertex,
       fragmentShader: dataTopologyFragment,
       transparent: true,
       depthWrite: false,
       side: THREE.DoubleSide,
-    });
+    }),
+    []
+  );
 
-    const ptsSegs = detail === "high" ? 36 : 24;
-    const pointsGeo = new THREE.PlaneGeometry(2.6, 2.6, ptsSegs, ptsSegs);
-    const pointsMat = new THREE.ShaderMaterial({
-      uniforms,
+  const pointsShaderArgs = useMemo(
+    () => ({
+      uniforms: createDataTopologyUniforms(),
       vertexShader: dataTopologyPointsVertex,
       fragmentShader: dataTopologyPointsFragment,
       transparent: true,
       depthWrite: false,
-    });
+    }),
+    []
+  );
+
+  const geometries = useMemo(() => {
+    const segs = detail === "high" ? 64 : 40;
+    const terrainGeo = new THREE.PlaneGeometry(2.6, 2.6, segs, segs);
+
+    const ptsSegs = detail === "high" ? 36 : 24;
+    const pointsGeo = new THREE.PlaneGeometry(2.6, 2.6, ptsSegs, ptsSegs);
 
     // Architectural bounding wire frame around the topology box
     const boxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(2.75, 2.75, 1.35));
-    const boxMat = new THREE.LineBasicMaterial({
-      color: "#434c57",
-      transparent: true,
-      opacity: 0.25,
-    });
 
-    return { terrainGeo, terrainMat, pointsGeo, pointsMat, boxGeo, boxMat };
-  }, [detail, uniforms]);
+    return { terrainGeo, pointsGeo, boxGeo };
+  }, [detail]);
 
-  const frostBox = useMemo(() => new THREE.Color("#434c57"), []);
-  const darkBox = useMemo(() => new THREE.Color("#7dd3fc"), []);
+  const paletteRef = useRef({
+    frostBox: new THREE.Color("#434c57"),
+    darkBox: new THREE.Color("#7dd3fc"),
+  });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -85,9 +102,22 @@ export function DataTopologyArtifact({
       delta
     );
 
-    uniforms.uTime.value = t;
-    uniforms.uThemeMix.value = mix;
-    uniforms.uHover.value = hoverSmoothRef.current;
+    if (terrainMatRef.current) {
+      updateTopologyUniforms(
+        terrainMatRef.current.uniforms,
+        t,
+        mix,
+        hoverSmoothRef.current
+      );
+    }
+    if (pointsMatRef.current) {
+      updateTopologyUniforms(
+        pointsMatRef.current.uniforms,
+        t,
+        mix,
+        hoverSmoothRef.current
+      );
+    }
 
     if (rootRef.current) {
       rootRef.current.rotation.z +=
@@ -96,19 +126,29 @@ export function DataTopologyArtifact({
       rootRef.current.rotation.y = 0.18 + Math.cos(t * 0.22) * 0.06;
     }
 
-    assets.boxMat.color.lerpColors(frostBox, darkBox, mix);
-    assets.boxMat.opacity = THREE.MathUtils.lerp(0.22, 0.34, mix);
+    if (boxMatRef.current) {
+      const { frostBox, darkBox } = paletteRef.current;
+      boxMatRef.current.color.lerpColors(frostBox, darkBox, mix);
+      boxMatRef.current.opacity = THREE.MathUtils.lerp(0.22, 0.34, mix);
+    }
   });
 
   return (
     <group ref={rootRef} rotation={[-1.04, 0.18, 0.35]}>
-      <mesh geometry={assets.terrainGeo} material={assets.terrainMat} />
-      <points geometry={assets.pointsGeo} material={assets.pointsMat} />
-      <lineSegments
-        position={[0, 0, 0.38]}
-        geometry={assets.boxGeo}
-        material={assets.boxMat}
-      />
+      <mesh geometry={geometries.terrainGeo}>
+        <shaderMaterial ref={terrainMatRef} args={[terrainShaderArgs]} />
+      </mesh>
+      <points geometry={geometries.pointsGeo}>
+        <shaderMaterial ref={pointsMatRef} args={[pointsShaderArgs]} />
+      </points>
+      <lineSegments position={[0, 0, 0.38]} geometry={geometries.boxGeo}>
+        <lineBasicMaterial
+          ref={boxMatRef}
+          color="#434c57"
+          transparent
+          opacity={0.25}
+        />
+      </lineSegments>
     </group>
   );
 }

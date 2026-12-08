@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import { scrollTelemetry } from "@/lib/scroll";
 import { audioEngine } from "@/lib/audio";
@@ -21,21 +21,40 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "niel-spatial-theme";
+const themeListeners = new Set<() => void>();
+
+function subscribeThemeStore(listener: () => void): () => void {
+  themeListeners.add(listener);
+  return () => {
+    themeListeners.delete(listener);
+  };
+}
+
+function getThemeSnapshot(): ThemePolarity {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function getThemeServerSnapshot(): ThemePolarity {
+  return "light";
+}
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePolarity>("light");
+  const theme = useSyncExternalStore(
+    subscribeThemeStore,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
 
+  // Align initial WebGL mix once on mount with whatever dataset.theme the inline init script applied
   useEffect(() => {
-    const initial: ThemePolarity =
-      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    setThemeState(initial);
+    const initial = getThemeSnapshot();
     const mix = initial === "dark" ? 1 : 0;
     scrollTelemetry.themeMix = mix;
     scrollTelemetry.targetThemeMix = mix;
   }, []);
 
   const setTheme = useCallback((next: ThemePolarity) => {
-    setThemeState(next);
     document.documentElement.dataset.theme = next;
     scrollTelemetry.targetThemeMix = next === "dark" ? 1 : 0;
     try {
@@ -43,6 +62,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage failures in restricted contexts
     }
+    themeListeners.forEach((listener) => listener());
   }, []);
 
   const toggleTheme = useCallback(() => {

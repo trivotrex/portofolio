@@ -30,7 +30,7 @@
 
 @theme inline {
   --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {

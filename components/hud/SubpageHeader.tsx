@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { SITE_COPY } from "@/data/projects";
 import { audioEngine } from "@/lib/audio";
+import { useAudioEnabled } from "@/lib/hooks";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface SubpageHeaderProps {
@@ -17,12 +17,7 @@ export function SubpageHeader({
   backLabel = "RETURN TO SPATIAL SCENE",
 }: SubpageHeaderProps) {
   const { theme, toggleTheme } = useTheme();
-  const [soundEnabled, setSoundEnabled] = useState(false);
-
-  useEffect(() => {
-    setSoundEnabled(audioEngine.isEnabled());
-    return audioEngine.subscribe(setSoundEnabled);
-  }, []);
+  const soundEnabled = useAudioEnabled();
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--bg-surface)] backdrop-blur-md">

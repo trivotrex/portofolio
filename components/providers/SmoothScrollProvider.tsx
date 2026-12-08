@@ -7,7 +7,7 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
@@ -21,6 +21,22 @@ import {
 import { audioEngine } from "@/lib/audio";
 
 gsap.registerPlugin(ScrollTrigger);
+
+let lenisActiveSnapshot = false;
+const lenisActiveListeners = new Set<() => void>();
+
+function setLenisActiveFlag(next: boolean): void {
+  if (lenisActiveSnapshot === next) return;
+  lenisActiveSnapshot = next;
+  lenisActiveListeners.forEach((listener) => listener());
+}
+
+function subscribeLenisActive(listener: () => void): () => void {
+  lenisActiveListeners.add(listener);
+  return () => {
+    lenisActiveListeners.delete(listener);
+  };
+}
 
 interface ScrollToOptions {
   offset?: number;
@@ -65,7 +81,11 @@ export function SmoothScrollProvider({
 }) {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
-  const [isLenisActive, setIsLenisActive] = useState(false);
+  const isLenisActive = useSyncExternalStore(
+    subscribeLenisActive,
+    () => lenisActiveSnapshot,
+    () => false
+  );
 
   // Global mouse telemetry (mutates mutable store only — zero React re-renders)
   useEffect(() => {
@@ -92,7 +112,7 @@ export function SmoothScrollProvider({
     const disableLenis = pathname === "/resume" || isTouchOrReducedMotion();
 
     if (disableLenis) {
-      setIsLenisActive(false);
+      setLenisActiveFlag(false);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
 
       const handleNativeScroll = () => {
@@ -122,7 +142,7 @@ export function SmoothScrollProvider({
     });
 
     lenisRef.current = lenis;
-    setIsLenisActive(true);
+    setLenisActiveFlag(true);
     document.documentElement.classList.add("lenis", "lenis-smooth");
 
     // Lock scroll initially on homepage until Preloader unlocks
@@ -156,7 +176,7 @@ export function SmoothScrollProvider({
       lenis.off("scroll", handleLenisScroll);
       lenis.destroy();
       lenisRef.current = null;
-      setIsLenisActive(false);
+      setLenisActiveFlag(false);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
     };
   }, [pathname]);

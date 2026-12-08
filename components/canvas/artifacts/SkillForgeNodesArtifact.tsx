@@ -23,93 +23,58 @@ export function SkillForgeNodesArtifact({
   slug,
 }: SkillForgeNodesArtifactProps) {
   const rootRef = useRef<THREE.Group>(null);
+  const coreMatRef = useRef<THREE.MeshPhysicalMaterial>(null);
+  const coreWireMatRef = useRef<THREE.LineBasicMaterial>(null);
   const nodeRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const nodeMatRefs = useRef<(THREE.MeshPhysicalMaterial | null)[]>([]);
+  const nodeFrameMatRefs = useRef<(THREE.LineBasicMaterial | null)[]>([]);
   const linesRef = useRef<THREE.LineSegments>(null);
+  const edgeMatRef = useRef<THREE.LineBasicMaterial>(null);
   const pulsesRef = useRef<THREE.InstancedMesh>(null);
+  const pulseMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const hoverSmoothRef = useRef(0);
 
-  const pulseScratch = useMemo(() => new THREE.Object3D(), []);
+  const pulseScratchRef = useRef(new THREE.Object3D());
+  const edgeCoordsRef = useRef<Float32Array | null>(null);
 
-  const assets = useMemo(() => {
+  const geometries = useMemo(() => {
     const coreGeo = new THREE.OctahedronGeometry(0.46, 0);
-    const coreMat = new THREE.MeshPhysicalMaterial({
-      color: "#d2dae3",
-      roughness: 0.22,
-      metalness: 0.12,
-      transparent: true,
-      opacity: 0.85,
-    });
-
     const coreWireGeo = new THREE.EdgesGeometry(
       new THREE.IcosahedronGeometry(0.68, 0),
       1
     );
-    const coreWireMat = new THREE.LineBasicMaterial({
-      color: "#1d4ed8",
-      transparent: true,
-      opacity: 0.65,
-    });
-
     const nodeGeo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
-    const nodeMat = new THREE.MeshPhysicalMaterial({
-      color: "#111317",
-      roughness: 0.3,
-      metalness: 0.45,
-    });
-
     const nodeFrameGeo = new THREE.EdgesGeometry(
       new THREE.BoxGeometry(0.36, 0.36, 0.36)
     );
-    const nodeFrameMat = new THREE.LineBasicMaterial({
-      color: "#1d4ed8",
-      transparent: true,
-      opacity: 0.55,
-    });
-
-    // Edges: 6 hub-to-node + 6 ring connections = 12 segments = 24 vertices
-    const edgePositions = new Float32Array(12 * 2 * 3);
-    const edgeGeo = new THREE.BufferGeometry();
-    edgeGeo.setAttribute("position", new THREE.BufferAttribute(edgePositions, 3));
-    const edgeMat = new THREE.LineBasicMaterial({
-      color: "#4b5563",
-      transparent: true,
-      opacity: 0.52,
-    });
-
     const pulseGeo = new THREE.OctahedronGeometry(0.038, 0);
-    const pulseMat = new THREE.MeshBasicMaterial({
-      color: "#1d4ed8",
-      transparent: true,
-      opacity: 0.92,
-    });
 
-    return {
-      coreGeo,
-      coreMat,
-      coreWireGeo,
-      coreWireMat,
-      nodeGeo,
-      nodeMat,
-      nodeFrameGeo,
-      nodeFrameMat,
-      edgePositions,
-      edgeGeo,
-      edgeMat,
-      pulseGeo,
-      pulseMat,
-    };
+    return { coreGeo, coreWireGeo, nodeGeo, nodeFrameGeo, pulseGeo };
   }, []);
 
-  const frostCore = useMemo(() => new THREE.Color("#cfd8e3"), []);
-  const darkCore = useMemo(() => new THREE.Color("#182534"), []);
-  const frostNode = useMemo(() => new THREE.Color("#1e242d"), []);
-  const darkNode = useMemo(() => new THREE.Color("#dce8f5"), []);
-  const frostAccent = useMemo(() => new THREE.Color("#1d4ed8"), []);
-  const darkAccent = useMemo(() => new THREE.Color("#7dd3fc"), []);
-  const frostEdge = useMemo(() => new THREE.Color("#434c57"), []);
-  const darkEdge = useMemo(() => new THREE.Color("#6b87a3"), []);
+  const paletteRef = useRef({
+    frostCore: new THREE.Color("#cfd8e3"),
+    darkCore: new THREE.Color("#182534"),
+    frostNode: new THREE.Color("#1e242d"),
+    darkNode: new THREE.Color("#dce8f5"),
+    frostAccent: new THREE.Color("#1d4ed8"),
+    darkAccent: new THREE.Color("#7dd3fc"),
+    frostEdge: new THREE.Color("#434c57"),
+    darkEdge: new THREE.Color("#6b87a3"),
+  });
 
   useEffect(() => {
+    // Initialize dynamic 12-edge (24 vertices * 3 floats) geometry buffer outside render
+    const lines = linesRef.current;
+    if (lines) {
+      const positions = new Float32Array(12 * 2 * 3);
+      edgeCoordsRef.current = positions;
+      lines.geometry.setAttribute(
+        "position",
+        new THREE.BufferAttribute(positions, 3)
+      );
+    }
+
     const root = rootRef.current;
     return () => {
       disposeObject3D(root);
@@ -136,16 +101,36 @@ export function SkillForgeNodesArtifact({
       rootRef.current.rotation.x = Math.sin(t * 0.35) * 0.15;
     }
 
-    assets.coreMat.color.lerpColors(frostCore, darkCore, mix);
-    assets.nodeMat.color.lerpColors(frostNode, darkNode, mix);
-    assets.coreWireMat.color.lerpColors(frostAccent, darkAccent, mix);
-    assets.nodeFrameMat.color.lerpColors(frostAccent, darkAccent, mix);
-    assets.pulseMat.color.lerpColors(frostAccent, darkAccent, mix);
-    assets.edgeMat.color.lerpColors(frostEdge, darkEdge, mix);
+    const {
+      frostCore,
+      darkCore,
+      frostNode,
+      darkNode,
+      frostAccent,
+      darkAccent,
+      frostEdge,
+      darkEdge,
+    } = paletteRef.current;
+
+    if (coreMatRef.current) {
+      coreMatRef.current.color.lerpColors(frostCore, darkCore, mix);
+    }
+    if (coreWireMatRef.current) {
+      coreWireMatRef.current.color.lerpColors(frostAccent, darkAccent, mix);
+    }
+    if (pulseMatRef.current) {
+      pulseMatRef.current.color.lerpColors(frostAccent, darkAccent, mix);
+    }
+    if (edgeMatRef.current) {
+      edgeMatRef.current.color.lerpColors(frostEdge, darkEdge, mix);
+    }
+
+    const lines = linesRef.current;
+    const positions = edgeCoordsRef.current;
+    if (!lines || !positions) return;
 
     // Update orbital node positions and dynamic match-network edges
     const radiusBase = THREE.MathUtils.lerp(1.18, 0.96, hoverSmoothRef.current);
-    const positions = assets.edgePositions;
     const nodeCoords: [number, number, number][] = [];
 
     for (let i = 0; i < NODE_DIRECTIONS.length; i++) {
@@ -162,6 +147,15 @@ export function SkillForgeNodesArtifact({
         mesh.position.set(nx, ny, nz);
         mesh.rotation.x += delta * 0.45;
         mesh.rotation.y += delta * 0.55;
+      }
+
+      const nodeMat = nodeMatRefs.current[i];
+      if (nodeMat) {
+        nodeMat.color.lerpColors(frostNode, darkNode, mix);
+      }
+      const frameMat = nodeFrameMatRefs.current[i];
+      if (frameMat) {
+        frameMat.color.lerpColors(frostAccent, darkAccent, mix);
       }
 
       // Segment from center (0,0,0) to node i
@@ -186,13 +180,14 @@ export function SkillForgeNodesArtifact({
       positions[ringIdx + 5] = nodeCoords[next][2];
     }
 
-    const posAttr = assets.edgeGeo.getAttribute(
-      "position"
-    ) as THREE.BufferAttribute;
-    posAttr.needsUpdate = true;
+    const posAttr = lines.geometry.getAttribute("position");
+    if (posAttr instanceof THREE.BufferAttribute) {
+      posAttr.needsUpdate = true;
+    }
 
     // Animate 12 signal pulse packets along all 12 match-network struts
     if (pulsesRef.current) {
+      const pulseScratch = pulseScratchRef.current;
       const speed = 0.52 + hoverSmoothRef.current * 0.35;
       for (let i = 0; i < 12; i++) {
         const edgeIdx = i * 6;
@@ -223,22 +218,46 @@ export function SkillForgeNodesArtifact({
 
   return (
     <group ref={rootRef}>
-      <mesh geometry={assets.coreGeo} material={assets.coreMat} />
-      <lineSegments
-        geometry={assets.coreWireGeo}
-        material={assets.coreWireMat}
-      />
-      <lineSegments
-        ref={linesRef}
-        geometry={assets.edgeGeo}
-        material={assets.edgeMat}
-      />
+      <mesh geometry={geometries.coreGeo}>
+        <meshPhysicalMaterial
+          ref={coreMatRef}
+          color="#d2dae3"
+          roughness={0.22}
+          metalness={0.12}
+          transparent
+          opacity={0.85}
+        />
+      </mesh>
+      <lineSegments geometry={geometries.coreWireGeo}>
+        <lineBasicMaterial
+          ref={coreWireMatRef}
+          color="#1d4ed8"
+          transparent
+          opacity={0.65}
+        />
+      </lineSegments>
+      <lineSegments ref={linesRef}>
+        <bufferGeometry />
+        <lineBasicMaterial
+          ref={edgeMatRef}
+          color="#4b5563"
+          transparent
+          opacity={0.52}
+        />
+      </lineSegments>
 
       <instancedMesh
         ref={pulsesRef}
-        args={[assets.pulseGeo, assets.pulseMat, 12]}
+        args={[geometries.pulseGeo, undefined, 12]}
         frustumCulled={false}
-      />
+      >
+        <meshBasicMaterial
+          ref={pulseMatRef}
+          color="#1d4ed8"
+          transparent
+          opacity={0.92}
+        />
+      </instancedMesh>
 
       {NODE_DIRECTIONS.map((_, idx) => (
         <mesh
@@ -246,13 +265,26 @@ export function SkillForgeNodesArtifact({
           ref={(el) => {
             nodeRefs.current[idx] = el;
           }}
-          geometry={assets.nodeGeo}
-          material={assets.nodeMat}
+          geometry={geometries.nodeGeo}
         >
-          <lineSegments
-            geometry={assets.nodeFrameGeo}
-            material={assets.nodeFrameMat}
+          <meshPhysicalMaterial
+            ref={(el) => {
+              nodeMatRefs.current[idx] = el;
+            }}
+            color="#111317"
+            roughness={0.3}
+            metalness={0.45}
           />
+          <lineSegments geometry={geometries.nodeFrameGeo}>
+            <lineBasicMaterial
+              ref={(el) => {
+                nodeFrameMatRefs.current[idx] = el;
+              }}
+              color="#1d4ed8"
+              transparent
+              opacity={0.55}
+            />
+          </lineSegments>
         </mesh>
       ))}
     </group>

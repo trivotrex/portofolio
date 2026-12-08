@@ -24,15 +24,12 @@ export function CameraRig() {
   const focusPosRef = useRef(new THREE.Vector3());
   const focusTargetRef = useRef(new THREE.Vector3());
 
-  const scratch = useMemo(
-    () => ({
-      splinePos: new THREE.Vector3(),
-      splineTarget: new THREE.Vector3(),
-      finalPos: new THREE.Vector3(),
-      finalTarget: new THREE.Vector3(),
-    }),
-    []
-  );
+  const scratchRef = useRef({
+    splinePos: new THREE.Vector3(),
+    splineTarget: new THREE.Vector3(),
+    finalPos: new THREE.Vector3(),
+    finalTarget: new THREE.Vector3(),
+  });
 
   useEffect(() => {
     const focusBlend = focusBlendRef.current;
@@ -71,6 +68,7 @@ export function CameraRig() {
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    const scratch = scratchRef.current;
 
     // Smoothly damp scroll progress for cinematic camera inertia
     smoothProgressRef.current = THREE.MathUtils.damp(

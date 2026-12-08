@@ -15,73 +15,82 @@ interface ParticleFieldProps {
   count: number;
 }
 
+interface ParticleSimulation {
+  count: number;
+  base: Float32Array;
+  current: Float32Array;
+  velocity: Float32Array;
+  scales: Float32Array;
+}
+
+function createParticleSimulation(count: number): ParticleSimulation {
+  const base = new Float32Array(count * 3);
+  const current = new Float32Array(count * 3);
+  const velocity = new Float32Array(count * 3);
+  const scales = new Float32Array(count);
+
+  // Deterministic seeded LCG so repeat mounts produce identical spatial density
+  let seed = 133742;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  for (let i = 0; i < count; i++) {
+    const t = i / Math.max(1, count);
+    const z = THREE.MathUtils.lerp(6.5, -36.0, t) + (nextRand() - 0.5) * 2.4;
+    const corridorY = z * 0.48;
+    const x = (nextRand() - 0.5) * 14.5;
+    const y = corridorY + (nextRand() - 0.5) * 7.5;
+
+    const idx = i * 3;
+    base[idx] = x;
+    base[idx + 1] = y;
+    base[idx + 2] = z;
+
+    current[idx] = x;
+    current[idx + 1] = y;
+    current[idx + 2] = z;
+
+    scales[i] = 0.55 + nextRand() * 1.35;
+  }
+
+  return { count, base, current, velocity, scales };
+}
+
 export function ParticleField({ count }: ParticleFieldProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
+  const matRef = useRef<THREE.ShaderMaterial>(null);
   const { camera } = useThree();
 
-  const uniforms = useMemo(() => createParticleFieldUniforms(), []);
-
-  const assets = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(0.044, 0.044);
-    const material = new THREE.ShaderMaterial({
-      uniforms,
+  const shaderArgs = useMemo(
+    () => ({
+      uniforms: createParticleFieldUniforms(),
       vertexShader: particleFieldVertex,
       fragmentShader: particleFieldFragment,
       transparent: true,
       depthWrite: false,
-    });
-    return { geometry, material };
-  }, [uniforms]);
-
-  const simulation = useMemo(() => {
-    const base = new Float32Array(count * 3);
-    const current = new Float32Array(count * 3);
-    const velocity = new Float32Array(count * 3);
-    const scales = new Float32Array(count);
-
-    // Deterministic seeded LCG so SSR/hydration & repeat mounts produce identical spatial density
-    let seed = 133742;
-    const nextRand = () => {
-      seed = (seed * 1664525 + 1013904223) % 4294967296;
-      return seed / 4294967296;
-    };
-
-    for (let i = 0; i < count; i++) {
-      const t = i / Math.max(1, count);
-      const z = THREE.MathUtils.lerp(6.5, -36.0, t) + (nextRand() - 0.5) * 2.4;
-      const corridorY = z * 0.48;
-      const x = (nextRand() - 0.5) * 14.5;
-      const y = corridorY + (nextRand() - 0.5) * 7.5;
-
-      const idx = i * 3;
-      base[idx] = x;
-      base[idx + 1] = y;
-      base[idx + 2] = z;
-
-      current[idx] = x;
-      current[idx + 1] = y;
-      current[idx + 2] = z;
-
-      scales[i] = 0.55 + nextRand() * 1.35;
-    }
-
-    return { base, current, velocity, scales };
-  }, [count]);
-
-  // Pre-allocated scratch math objects (zero allocations per frame)
-  const scratch = useMemo(
-    () => ({
-      dummy: new THREE.Object3D(),
-      ndc: new THREE.Vector2(),
-      raycaster: new THREE.Raycaster(),
-      planeNormal: new THREE.Vector3(),
-      planePoint: new THREE.Vector3(),
-      plane: new THREE.Plane(),
-      cursorWorld: new THREE.Vector3(),
-      camDir: new THREE.Vector3(),
     }),
     []
   );
+
+  const simulationRef = useRef<ParticleSimulation | null>(null);
+
+  useEffect(() => {
+    simulationRef.current = createParticleSimulation(count);
+  }, [count]);
+
+  // Pre-allocated scratch math objects (zero allocations per frame)
+  const scratchRef = useRef({
+    dummy: new THREE.Object3D(),
+    ndc: new THREE.Vector2(),
+    raycaster: new THREE.Raycaster(),
+    planeNormal: new THREE.Vector3(),
+    planePoint: new THREE.Vector3(),
+    plane: new THREE.Plane(),
+    cursorWorld: new THREE.Vector3(),
+    camDir: new THREE.Vector3(),
+  });
 
   useEffect(() => {
     const mesh = meshRef.current;
@@ -94,10 +103,18 @@ export function ParticleField({ count }: ParticleFieldProps) {
     const mesh = meshRef.current;
     if (!mesh || count === 0) return;
 
+    if (!simulationRef.current || simulationRef.current.count !== count) {
+      simulationRef.current = createParticleSimulation(count);
+    }
+
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    uniforms.uTime.value = t;
-    uniforms.uThemeMix.value = scrollTelemetry.themeMix;
+    if (matRef.current) {
+      matRef.current.uniforms.uTime.value = t;
+      matRef.current.uniforms.uThemeMix.value = scrollTelemetry.themeMix;
+    }
+
+    const scratch = scratchRef.current;
 
     // Project pointer ray onto a view-aligned plane 5.5 units ahead of camera
     camera.getWorldDirection(scratch.camDir);
@@ -117,7 +134,7 @@ export function ParticleField({ count }: ParticleFieldProps) {
       scratch.cursorWorld
     );
 
-    const { base, current, velocity, scales } = simulation;
+    const { base, current, velocity, scales } = simulationRef.current;
     const repelRadius = 2.6;
     const repelRadiusSq = repelRadius * repelRadius;
 
@@ -186,8 +203,11 @@ export function ParticleField({ count }: ParticleFieldProps) {
   return (
     <instancedMesh
       ref={meshRef}
-      args={[assets.geometry, assets.material, count]}
+      args={[undefined, undefined, count]}
       frustumCulled={false}
-    />
+    >
+      <planeGeometry args={[0.044, 0.044]} />
+      <shaderMaterial ref={matRef} args={[shaderArgs]} />
+    </instancedMesh>
   );
 }

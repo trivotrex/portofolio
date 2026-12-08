@@ -10,12 +10,13 @@ import type { ProjectItem } from "@/types/portfolio";
 
 interface ArtifactStationProps {
   project: ProjectItem;
-  children: (hoverFactor: number, isFocused: boolean) => React.ReactNode;
+  children: React.ReactNode;
 }
 
 export function ArtifactStation({ project, children }: ArtifactStationProps) {
   const groupRef = useRef<THREE.Group>(null);
   const reticleRef = useRef<THREE.LineSegments>(null);
+  const reticleMatRef = useRef<THREE.LineBasicMaterial>(null);
   const hoverTargetRef = useRef(0);
   const hoverValueRef = useRef(0);
   const isHoveredRef = useRef(false);
@@ -23,7 +24,7 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
   const artifact = project.artifact;
   const worldPos = artifact?.worldPosition ?? [0, 0, 0];
 
-  const reticleAssets = useMemo(() => {
+  const reticleGeometry = useMemo(() => {
     const r = 1.65;
     const pts: number[] = [];
     const segs = 64;
@@ -43,16 +44,13 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    const mat = new THREE.LineBasicMaterial({
-      color: "#1d4ed8",
-      transparent: true,
-      opacity: 0.25,
-    });
-    return { geo, mat };
+    return geo;
   }, []);
 
-  const frostColor = useMemo(() => new THREE.Color("#1d4ed8"), []);
-  const darkColor = useMemo(() => new THREE.Color("#7dd3fc"), []);
+  const paletteRef = useRef({
+    frostColor: new THREE.Color("#1d4ed8"),
+    darkColor: new THREE.Color("#7dd3fc"),
+  });
 
   useEffect(() => {
     const group = groupRef.current;
@@ -61,8 +59,6 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
       document.body.style.cursor = "";
     };
   }, []);
-
-  const isFocused = scrollTelemetry.focusedSlug === project.slug;
 
   useFrame((state, delta) => {
     const focused = scrollTelemetry.focusedSlug === project.slug;
@@ -95,12 +91,15 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
     if (reticleRef.current) {
       reticleRef.current.rotation.z +=
         delta * (0.08 + hoverValueRef.current * 0.25);
-      reticleAssets.mat.color.lerpColors(
+    }
+    if (reticleMatRef.current) {
+      const { frostColor, darkColor } = paletteRef.current;
+      reticleMatRef.current.color.lerpColors(
         frostColor,
         darkColor,
         scrollTelemetry.themeMix
       );
-      reticleAssets.mat.opacity = THREE.MathUtils.lerp(
+      reticleMatRef.current.opacity = THREE.MathUtils.lerp(
         0.18,
         0.58,
         hoverValueRef.current
@@ -136,10 +135,16 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
       {/* Precision orbital calibration reticle */}
       <lineSegments
         ref={reticleRef}
-        geometry={reticleAssets.geo}
-        material={reticleAssets.mat}
+        geometry={reticleGeometry}
         rotation={[0.25, -0.2, 0]}
-      />
+      >
+        <lineBasicMaterial
+          ref={reticleMatRef}
+          color="#1d4ed8"
+          transparent
+          opacity={0.25}
+        />
+      </lineSegments>
 
       {/* Interactive bounding hitbox for reliable pointer picking */}
       <mesh
@@ -152,7 +157,7 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
         <meshBasicMaterial transparent opacity={0} />
       </mesh>
 
-      {children(hoverValueRef.current, isFocused)}
+      {children}
     </group>
   );
 }

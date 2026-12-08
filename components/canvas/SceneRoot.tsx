@@ -5,7 +5,6 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -55,22 +54,18 @@ function SceneController({
   const { gl, scene, camera } = useThree();
   const compiledRef = useRef(false);
   const lastAttrRef = useRef<string>("");
+  const bgColorRef = useRef<THREE.Color>(null);
+  const fogRef = useRef<THREE.FogExp2>(null);
 
-  const frostBg = useMemo(() => new THREE.Color("#dce1e7"), []);
-  const darkBg = useMemo(() => new THREE.Color("#090b0e"), []);
-  const activeColor = useMemo(() => new THREE.Color("#dce1e7"), []);
-
-  useEffect(() => {
-    scene.background = activeColor.clone();
-    scene.fog = new THREE.FogExp2("#dce1e7", 0.052);
-
-    return () => {
-      scene.fog = null;
-    };
-  }, [activeColor, scene]);
+  const colorsRef = useRef({
+    frostBg: new THREE.Color("#dce1e7"),
+    darkBg: new THREE.Color("#090b0e"),
+    activeColor: new THREE.Color("#dce1e7"),
+  });
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    const { frostBg, darkBg, activeColor } = colorsRef.current;
 
     scrollTelemetry.themeMix = THREE.MathUtils.damp(
       scrollTelemetry.themeMix,
@@ -80,12 +75,12 @@ function SceneController({
     );
 
     activeColor.lerpColors(frostBg, darkBg, scrollTelemetry.themeMix);
-    if (scene.background instanceof THREE.Color) {
-      scene.background.copy(activeColor);
+    if (bgColorRef.current) {
+      bgColorRef.current.copy(activeColor);
     }
-    if (scene.fog instanceof THREE.FogExp2) {
-      scene.fog.color.copy(activeColor);
-      scene.fog.density = THREE.MathUtils.lerp(
+    if (fogRef.current) {
+      fogRef.current.color.copy(activeColor);
+      fogRef.current.density = THREE.MathUtils.lerp(
         0.052,
         0.058,
         scrollTelemetry.themeMix
@@ -112,7 +107,12 @@ function SceneController({
     }
   });
 
-  return null;
+  return (
+    <>
+      <color ref={bgColorRef} attach="background" args={["#dce1e7"]} />
+      <fogExp2 ref={fogRef} attach="fog" args={["#dce1e7", 0.052]} />
+    </>
+  );
 }
 
 interface SceneRootProps {
@@ -204,25 +204,19 @@ export function SceneRoot({ tierConfig }: SceneRootProps) {
             if (!project.artifact) return null;
             return (
               <ArtifactStation key={project.slug} project={project}>
-                {() => {
-                  if (project.artifact?.kind === "waygo-globe") {
-                    return (
-                      <WaygoGlobeArtifact
-                        slug={project.slug}
-                        detail={tierConfig.geometryDetail}
-                      />
-                    );
-                  }
-                  if (project.artifact?.kind === "skillforge-nodes") {
-                    return <SkillForgeNodesArtifact slug={project.slug} />;
-                  }
-                  return (
-                    <DataTopologyArtifact
-                      slug={project.slug}
-                      detail={tierConfig.geometryDetail}
-                    />
-                  );
-                }}
+                {project.artifact.kind === "waygo-globe" ? (
+                  <WaygoGlobeArtifact
+                    slug={project.slug}
+                    detail={tierConfig.geometryDetail}
+                  />
+                ) : project.artifact.kind === "skillforge-nodes" ? (
+                  <SkillForgeNodesArtifact slug={project.slug} />
+                ) : (
+                  <DataTopologyArtifact
+                    slug={project.slug}
+                    detail={tierConfig.geometryDetail}
+                  />
+                )}
               </ArtifactStation>
             );
           })}

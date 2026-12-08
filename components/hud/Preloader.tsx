@@ -31,7 +31,6 @@ export function Preloader({
     if (prefersReducedMotion) {
       markPreloaderComplete();
       start();
-      setVisible(false);
       return;
     }
 
@@ -123,7 +122,7 @@ export function Preloader({
     };
   }, [enableWebGL, prefersReducedMotion, start]);
 
-  if (!visible) return null;
+  if (!visible || prefersReducedMotion) return null;
 
   return (
     <div

@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ArrowUpRight, Play, Volume2 } from "lucide-react";
 import { PIANO_CHORDS, SITE_COPY } from "@/data/projects";
 import { PROFILE } from "@/data/profile";
 import { audioEngine } from "@/lib/audio";
+import { useAudioEnabled } from "@/lib/hooks";
 import { ScrambleText } from "@/components/hud/ScrambleText";
 import type { DeviceTierConfig } from "@/types/portfolio";
 
@@ -25,15 +26,10 @@ export function PianoChapter({ tierConfig }: PianoChapterProps) {
   const [selectedChordIdx, setSelectedChordIdx] = useState(0);
   const [activeNoteIdx, setActiveNoteIdx] = useState<number | null>(null);
   const [pulseSignal, setPulseSignal] = useState(0);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundEnabled = useAudioEnabled();
 
   const pointerRef = useRef<{ x: number; y: number }>({ x: 0.5, y: 0.5 });
   const chord = PIANO_CHORDS[selectedChordIdx] ?? PIANO_CHORDS[0];
-
-  useEffect(() => {
-    setSoundEnabled(audioEngine.isEnabled());
-    return audioEngine.subscribe(setSoundEnabled);
-  }, []);
 
   const triggerArpeggio = useCallback(
     (voicingIdx: number) => {

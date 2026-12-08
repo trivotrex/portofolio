@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { CHAPTERS, SITE_COPY } from "@/data/projects";
 import { audioEngine } from "@/lib/audio";
-import { scrollTelemetry, subscribeChapter } from "@/lib/scroll";
+import { useAudioEnabled, useChapterIndex } from "@/lib/hooks";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import {
@@ -21,19 +20,8 @@ interface HudFrameProps {
 export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
   const { theme, toggleTheme } = useTheme();
   const { scrollTo } = useSmoothScroll();
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [activeChapter, setActiveChapter] = useState(0);
-
-  useEffect(() => {
-    setSoundEnabled(audioEngine.isEnabled());
-    const unsubAudio = audioEngine.subscribe(setSoundEnabled);
-    setActiveChapter(scrollTelemetry.chapterIndex);
-    const unsubChapter = subscribeChapter(setActiveChapter);
-    return () => {
-      unsubAudio();
-      unsubChapter();
-    };
-  }, []);
+  const soundEnabled = useAudioEnabled();
+  const activeChapter = useChapterIndex();
 
   const handleJump = (chapterId: string) => {
     onResetFocus();

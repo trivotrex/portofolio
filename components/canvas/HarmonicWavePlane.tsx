@@ -25,22 +25,21 @@ function WaveQuad({
   pulseSignal,
 }: Omit<HarmonicWavePlaneProps, "tierConfig">) {
   const meshRef = useRef<THREE.Mesh>(null);
+  const materialRef = useRef<THREE.ShaderMaterial>(null);
   const pulseValueRef = useRef(0);
   const lastSignalRef = useRef(pulseSignal);
 
-  const uniforms = useMemo(() => createHarmonicWaveUniforms(), []);
-
-  const assets = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    const material = new THREE.ShaderMaterial({
-      uniforms,
+  const geometry = useMemo(() => new THREE.PlaneGeometry(2, 2), []);
+  const shaderArgs = useMemo(
+    () => ({
+      uniforms: createHarmonicWaveUniforms(),
       vertexShader: harmonicWaveVertex,
       fragmentShader: harmonicWaveFragment,
       depthTest: false,
       depthWrite: false,
-    });
-    return { geometry, material };
-  }, [uniforms]);
+    }),
+    []
+  );
 
   useEffect(() => {
     const mesh = meshRef.current;
@@ -62,20 +61,27 @@ function WaveQuad({
       delta
     );
 
-    uniforms.uTime.value = state.clock.elapsedTime;
-    uniforms.uThemeMix.value = scrollTelemetry.themeMix;
-    uniforms.uPointer.value.set(pointerRef.current.x, pointerRef.current.y);
-    uniforms.uFreqs.value.set(ratios[0], ratios[1], ratios[2], ratios[3]);
-    uniforms.uPulse.value = pulseValueRef.current;
+    const mat = materialRef.current;
+    if (!mat) return;
+    mat.uniforms.uTime.value = state.clock.elapsedTime;
+    mat.uniforms.uThemeMix.value = scrollTelemetry.themeMix;
+    (mat.uniforms.uPointer.value as THREE.Vector2).set(
+      pointerRef.current.x,
+      pointerRef.current.y
+    );
+    (mat.uniforms.uFreqs.value as THREE.Vector4).set(
+      ratios[0],
+      ratios[1],
+      ratios[2],
+      ratios[3]
+    );
+    mat.uniforms.uPulse.value = pulseValueRef.current;
   });
 
   return (
-    <mesh
-      ref={meshRef}
-      geometry={assets.geometry}
-      material={assets.material}
-      frustumCulled={false}
-    />
+    <mesh ref={meshRef} geometry={geometry} frustumCulled={false}>
+      <shaderMaterial ref={materialRef} args={[shaderArgs]} />
+    </mesh>
   );
 }
 

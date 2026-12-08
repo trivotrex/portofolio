@@ -13,15 +13,18 @@ export function SpatialEnvironment() {
   const ambientRef = useRef<THREE.AmbientLight>(null);
   const keyLightRef = useRef<THREE.DirectionalLight>(null);
   const rimLightRef = useRef<THREE.DirectionalLight>(null);
+  const gridMatRef = useRef<THREE.LineBasicMaterial>(null);
 
-  const frostAmbient = useMemo(() => new THREE.Color("#eef2f6"), []);
-  const darkAmbient = useMemo(() => new THREE.Color("#18222e"), []);
-  const frostRim = useMemo(() => new THREE.Color("#2563eb"), []);
-  const darkRim = useMemo(() => new THREE.Color("#7dd3fc"), []);
-  const gridColorLight = useMemo(() => new THREE.Color("#697585"), []);
-  const gridColorDark = useMemo(() => new THREE.Color("#4d6278"), []);
+  const paletteRef = useRef({
+    frostAmbient: new THREE.Color("#eef2f6"),
+    darkAmbient: new THREE.Color("#18222e"),
+    frostRim: new THREE.Color("#2563eb"),
+    darkRim: new THREE.Color("#7dd3fc"),
+    gridColorLight: new THREE.Color("#697585"),
+    gridColorDark: new THREE.Color("#4d6278"),
+  });
 
-  const gridLines = useMemo(() => {
+  const gridGeometry = useMemo(() => {
     const positions: number[] = [];
     const halfW = 14;
     const yFloor = -14.5;
@@ -46,14 +49,7 @@ export function SpatialEnvironment() {
       "position",
       new THREE.Float32BufferAttribute(positions, 3)
     );
-    const material = new THREE.LineBasicMaterial({
-      color: "#697585",
-      transparent: true,
-      opacity: 0.14,
-      depthWrite: false,
-    });
-
-    return { geometry, material };
+    return geometry;
   }, []);
 
   useEffect(() => {
@@ -65,14 +61,24 @@ export function SpatialEnvironment() {
 
   useFrame(() => {
     const mix = scrollTelemetry.themeMix;
+    const {
+      frostAmbient,
+      darkAmbient,
+      frostRim,
+      darkRim,
+      gridColorLight,
+      gridColorDark,
+    } = paletteRef.current;
     if (ambientRef.current) {
       ambientRef.current.color.lerpColors(frostAmbient, darkAmbient, mix);
     }
     if (rimLightRef.current) {
       rimLightRef.current.color.lerpColors(frostRim, darkRim, mix);
     }
-    gridLines.material.color.lerpColors(gridColorLight, gridColorDark, mix);
-    gridLines.material.opacity = THREE.MathUtils.lerp(0.11, 0.16, mix);
+    if (gridMatRef.current) {
+      gridMatRef.current.color.lerpColors(gridColorLight, gridColorDark, mix);
+      gridMatRef.current.opacity = THREE.MathUtils.lerp(0.11, 0.16, mix);
+    }
   });
 
   return (
@@ -89,10 +95,15 @@ export function SpatialEnvironment() {
         position={[-6, -4, -8]}
         intensity={0.95}
       />
-      <lineSegments
-        geometry={gridLines.geometry}
-        material={gridLines.material}
-      />
+      <lineSegments geometry={gridGeometry}>
+        <lineBasicMaterial
+          ref={gridMatRef}
+          color="#697585"
+          transparent
+          opacity={0.14}
+          depthWrite={false}
+        />
+      </lineSegments>
     </group>
   );
 }

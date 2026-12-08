@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
-import { detectDeviceTier } from "@/lib/deviceTier";
-import { setFocusedSlug, subscribeFocus } from "@/lib/scroll";
+import { useCallback, useState } from "react";
+import { useDeviceTier, useFocusedSlug } from "@/lib/hooks";
+import { setFocusedSlug } from "@/lib/scroll";
 import { Preloader } from "@/components/hud/Preloader";
 import { HudFrame } from "@/components/hud/HudFrame";
 import { ArchitecturalDrawer } from "@/components/hud/ArchitecturalDrawer";
@@ -14,7 +14,7 @@ import { WorksChapter } from "@/components/sections/WorksChapter";
 import { PianoChapter } from "@/components/sections/PianoChapter";
 import { ContactChapter } from "@/components/sections/ContactChapter";
 import { ReducedMotionBackdrop } from "@/components/fallback/ReducedMotionBackdrop";
-import type { DeviceTierConfig, ProjectItem } from "@/types/portfolio";
+import type { ProjectItem } from "@/types/portfolio";
 
 const SceneRoot = dynamic(
   () => import("@/components/canvas/SceneRoot").then((mod) => mod.SceneRoot),
@@ -26,28 +26,13 @@ interface SpatialPortfolioShellProps {
   archiveProjects: readonly ProjectItem[];
 }
 
-const DEFAULT_TIER: DeviceTierConfig = {
-  tier: "high",
-  dpr: [1, 2],
-  particleCount: 900,
-  enablePostProcessing: true,
-  enableWebGL: true,
-  geometryDetail: "high",
-  prefersReducedMotion: false,
-};
-
 export function SpatialPortfolioShell({
   flagshipProjects,
   archiveProjects,
 }: SpatialPortfolioShellProps) {
-  const [tierConfig, setTierConfig] = useState<DeviceTierConfig>(DEFAULT_TIER);
-  const [focusedSlug, setFocusedSlugState] = useState<string | null>(null);
+  const tierConfig = useDeviceTier();
+  const focusedSlug = useFocusedSlug();
   const [dossierOpen, setDossierOpen] = useState(false);
-
-  useEffect(() => {
-    setTierConfig(detectDeviceTier());
-    return subscribeFocus((slug) => setFocusedSlugState(slug));
-  }, []);
 
   const handleInspectArtifact = useCallback((slug: string) => {
     setDossierOpen(false);

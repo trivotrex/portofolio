@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { CHAPTERS } from "@/data/projects";
-import { scrollTelemetry, subscribeChapter } from "@/lib/scroll";
+import { useChapterIndex } from "@/lib/hooks";
+import { scrollTelemetry } from "@/lib/scroll";
 
 export function ScrollProgressReadout() {
   const valueRef = useRef<HTMLSpanElement>(null);
@@ -38,13 +39,7 @@ export function ScrollProgressReadout() {
 }
 
 export function ChapterIndexReadout() {
-  const [chapterIdx, setChapterIdx] = useState(0);
-
-  useEffect(() => {
-    setChapterIdx(scrollTelemetry.chapterIndex);
-    return subscribeChapter((idx) => setChapterIdx(idx));
-  }, []);
-
+  const chapterIdx = useChapterIndex();
   const current = CHAPTERS[chapterIdx] ?? CHAPTERS[0];
 
   return (

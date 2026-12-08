@@ -51,15 +51,25 @@ const ARC_CONNECTIONS: readonly (readonly [number, number])[] = [
 
 export function WaygoGlobeArtifact({ slug, detail }: WaygoGlobeArtifactProps) {
   const rootRef = useRef<THREE.Group>(null);
+  const coreMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const wireMatRef = useRef<THREE.LineBasicMaterial>(null);
+  const arcMatRefs = useRef<(THREE.ShaderMaterial | null)[]>([]);
+  const hubMatRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const hoverSmoothRef = useRef(0);
 
-  const arcUniformsList = useMemo(
+  const arcShaderArgsList = useMemo(
     () =>
-      ARC_CONNECTIONS.map((_, idx) => createOrbitalArcUniforms(idx * 0.21)),
+      ARC_CONNECTIONS.map((_, idx) => ({
+        uniforms: createOrbitalArcUniforms(idx * 0.21),
+        vertexShader: orbitalArcVertex,
+        fragmentShader: orbitalArcFragment,
+        transparent: true,
+        depthWrite: false,
+      })),
     []
   );
 
-  const assets = useMemo(() => {
+  const geometries = useMemo(() => {
     const globeRadius = 1.15;
     const baseSphere = new THREE.IcosahedronGeometry(
       globeRadius,
@@ -68,22 +78,10 @@ export function WaygoGlobeArtifact({ slug, detail }: WaygoGlobeArtifactProps) {
     const wireGeo = new THREE.EdgesGeometry(baseSphere, 1);
     baseSphere.dispose();
 
-    const wireMat = new THREE.LineBasicMaterial({
-      color: "#1d242e",
-      transparent: true,
-      opacity: 0.34,
-    });
-
     const coreGeo = new THREE.SphereGeometry(globeRadius * 0.94, 28, 28);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: "#c8d1dc",
-      transparent: true,
-      opacity: 0.26,
-      depthWrite: false,
-    });
 
     // Build great-circle transit arc geometries
-    const arcs = ARC_CONNECTIONS.map(([aIdx, bIdx], idx) => {
+    const arcTubeGeos = ARC_CONNECTIONS.map(([aIdx, bIdx]) => {
       const start = latLonToVec3(
         TRANSIT_HUBS[aIdx][0],
         TRANSIT_HUBS[aIdx][1],
@@ -109,16 +107,7 @@ export function WaygoGlobeArtifact({ slug, detail }: WaygoGlobeArtifactProps) {
       }
 
       const curve = new THREE.CatmullRomCurve3(points);
-      const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.014, 6, false);
-      const tubeMat = new THREE.ShaderMaterial({
-        uniforms: arcUniformsList[idx],
-        vertexShader: orbitalArcVertex,
-        fragmentShader: orbitalArcFragment,
-        transparent: true,
-        depthWrite: false,
-      });
-
-      return { tubeGeo, tubeMat };
+      return new THREE.TubeGeometry(curve, 32, 0.014, 6, false);
     });
 
     // Hub markers
@@ -126,17 +115,18 @@ export function WaygoGlobeArtifact({ slug, detail }: WaygoGlobeArtifactProps) {
       latLonToVec3(lat, lon, globeRadius + 0.025)
     );
     const hubGeo = new THREE.OctahedronGeometry(0.045, 0);
-    const hubMat = new THREE.MeshBasicMaterial({ color: "#1d4ed8" });
 
-    return { wireGeo, wireMat, coreGeo, coreMat, arcs, hubPositions, hubGeo, hubMat };
-  }, [arcUniformsList, detail]);
+    return { wireGeo, coreGeo, arcTubeGeos, hubPositions, hubGeo };
+  }, [detail]);
 
-  const frostWire = useMemo(() => new THREE.Color("#1f2937"), []);
-  const darkWire = useMemo(() => new THREE.Color("#9cc2e6"), []);
-  const frostCore = useMemo(() => new THREE.Color("#cfd6df"), []);
-  const darkCore = useMemo(() => new THREE.Color("#0f1722"), []);
-  const frostHub = useMemo(() => new THREE.Color("#1d4ed8"), []);
-  const darkHub = useMemo(() => new THREE.Color("#7dd3fc"), []);
+  const paletteRef = useRef({
+    frostWire: new THREE.Color("#1f2937"),
+    darkWire: new THREE.Color("#9cc2e6"),
+    frostCore: new THREE.Color("#cfd6df"),
+    darkCore: new THREE.Color("#0f1722"),
+    frostHub: new THREE.Color("#1d4ed8"),
+    darkHub: new THREE.Color("#7dd3fc"),
+  });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -165,32 +155,68 @@ export function WaygoGlobeArtifact({ slug, detail }: WaygoGlobeArtifactProps) {
       rootRef.current.rotation.x = 0.28 + Math.sin(t * 0.4) * 0.05;
     }
 
-    assets.wireMat.color.lerpColors(frostWire, darkWire, mix);
-    assets.wireMat.opacity = THREE.MathUtils.lerp(0.32, 0.44, mix);
-    assets.coreMat.color.lerpColors(frostCore, darkCore, mix);
-    assets.hubMat.color.lerpColors(frostHub, darkHub, mix);
+    const { frostWire, darkWire, frostCore, darkCore, frostHub, darkHub } =
+      paletteRef.current;
 
-    for (const u of arcUniformsList) {
-      u.uTime.value = t;
-      u.uThemeMix.value = mix;
-      u.uHover.value = hoverSmoothRef.current;
+    if (wireMatRef.current) {
+      wireMatRef.current.color.lerpColors(frostWire, darkWire, mix);
+      wireMatRef.current.opacity = THREE.MathUtils.lerp(0.32, 0.44, mix);
+    }
+    if (coreMatRef.current) {
+      coreMatRef.current.color.lerpColors(frostCore, darkCore, mix);
+    }
+    for (const hubMat of hubMatRefs.current) {
+      if (hubMat) {
+        hubMat.color.lerpColors(frostHub, darkHub, mix);
+      }
+    }
+    for (const arcMat of arcMatRefs.current) {
+      if (arcMat) {
+        arcMat.uniforms.uTime.value = t;
+        arcMat.uniforms.uThemeMix.value = mix;
+        arcMat.uniforms.uHover.value = hoverSmoothRef.current;
+      }
     }
   });
 
   return (
     <group ref={rootRef}>
-      <mesh geometry={assets.coreGeo} material={assets.coreMat} />
-      <lineSegments geometry={assets.wireGeo} material={assets.wireMat} />
-      {assets.arcs.map((arc, idx) => (
-        <mesh key={idx} geometry={arc.tubeGeo} material={arc.tubeMat} />
-      ))}
-      {assets.hubPositions.map((pos, idx) => (
-        <mesh
-          key={idx}
-          position={pos}
-          geometry={assets.hubGeo}
-          material={assets.hubMat}
+      <mesh geometry={geometries.coreGeo}>
+        <meshBasicMaterial
+          ref={coreMatRef}
+          color="#c8d1dc"
+          transparent
+          opacity={0.26}
+          depthWrite={false}
         />
+      </mesh>
+      <lineSegments geometry={geometries.wireGeo}>
+        <lineBasicMaterial
+          ref={wireMatRef}
+          color="#1d242e"
+          transparent
+          opacity={0.34}
+        />
+      </lineSegments>
+      {geometries.arcTubeGeos.map((tubeGeo, idx) => (
+        <mesh key={idx} geometry={tubeGeo}>
+          <shaderMaterial
+            ref={(el) => {
+              arcMatRefs.current[idx] = el;
+            }}
+            args={[arcShaderArgsList[idx]]}
+          />
+        </mesh>
+      ))}
+      {geometries.hubPositions.map((pos, idx) => (
+        <mesh key={idx} position={pos} geometry={geometries.hubGeo}>
+          <meshBasicMaterial
+            ref={(el) => {
+              hubMatRefs.current[idx] = el;
+            }}
+            color="#1d4ed8"
+          />
+        </mesh>
       ))}
     </group>
   );
