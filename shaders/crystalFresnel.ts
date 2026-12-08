@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLSL_SIMPLEX_3D } from "@/shaders/index";
+import { GLSL_SIMPLEX_3D } from "@/shaders/noise";
 
 export type CrystalFresnelUniforms = Record<string, THREE.IUniform<unknown>> & {
   uTime: THREE.IUniform<number>;
