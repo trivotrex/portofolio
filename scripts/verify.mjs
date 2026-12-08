@@ -50,6 +50,12 @@ function attachErrorCollectors(page) {
     errors.push(`[pageerror] ${err.message}`);
   });
 
+  page.on("response", (res) => {
+    if (res.status() >= 400) {
+      errors.push(`[http.${res.status()}] ${res.url()}`);
+    }
+  });
+
   page.on("console", (msg) => {
     const type = msg.type();
     const text = msg.text();
@@ -60,7 +66,17 @@ function attachErrorCollectors(page) {
         text
       );
 
-    if (type === "error" || isHydration || isShaderOrWebGL) {
+    const isBenignDriverOrR3FClockWarn =
+      type === "warning" &&
+      (/GL Driver Message.*ReadPixels/i.test(text) ||
+        /THREE\.Clock: This module has been deprecated/i.test(text));
+
+    if (
+      type === "error" ||
+      (type === "warning" && !isBenignDriverOrR3FClockWarn) ||
+      isHydration ||
+      isShaderOrWebGL
+    ) {
       errors.push(`[console.${type}] ${text}`);
     }
   });
@@ -80,6 +96,11 @@ async function waitForPreloaderDissolve(page, errors = []) {
     const errText = errors.length > 0 ? `\nCaptured errors:\n${errors.join("\n")}` : "";
     throw new Error(`Preloader did not dissolve within 12 seconds.${errText}`);
   }
+}
+
+async function captureScreenshot(page, fileName) {
+  const buffer = await page.screenshot();
+  fs.writeFileSync(path.join(SCREENSHOT_DIR, fileName), buffer);
 }
 
 async function scrollToRatio(page, ratio) {
@@ -151,19 +172,44 @@ async function run() {
       throw new Error("Main WebGL <canvas> missing or zero-sized");
     }
 
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "hero.png") });
+    await captureScreenshot(page, "hero.png");
+
+    // Verify Frost <-> Obsidian synchronized DOM + WebGL theme transition on Hero
+    await page
+      .getByRole("button", { name: /Switch to Obsidian dark theme/i })
+      .click();
+    const darkThemeAttr = await page.evaluate(
+      () => document.documentElement.dataset.theme
+    );
+    if (darkThemeAttr !== "dark") {
+      throw new Error(`Expected data-theme="dark", got "${darkThemeAttr}"`);
+    }
+    await page.locator('[data-webgl-theme="dark"]').waitFor({
+      state: "attached",
+      timeout: 8000,
+    });
+    await page.waitForTimeout(250);
+    await captureScreenshot(page, "obsidian.png");
+
+    await page
+      .getByRole("button", { name: /Switch to Frost mist theme/i })
+      .click();
+    await page.locator('[data-webgl-theme="light"]').waitFor({
+      state: "attached",
+      timeout: 8000,
+    });
 
     // Scroll 0%, 25%, 50%, 75%, 100%
     for (const ratio of [0, 0.25, 0.5, 0.75, 1.0]) {
       await scrollToRatio(page, ratio);
     }
 
-    // Frame Waygo station (~38%) & capture projects.png after Lenis + CameraRig converge
-    await scrollToRatio(page, 0.38);
+    // Frame Waygo station (~37.5%) & capture projects.png after Lenis + CameraRig converge
+    await scrollToRatio(page, 0.375);
     await page.locator("header").getByText("03/05").waitFor({ state: "visible", timeout: 5000 });
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(1000);
     await page.getByRole("heading", { name: "Waygo" }).waitFor({ state: "visible" });
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "projects.png") });
+    await captureScreenshot(page, "projects.png");
 
     // Test interactive artifact drawer open + Escape close
     await page.getByRole("button", { name: /FOCUS & INSPECT/i }).first().click();
@@ -171,21 +217,6 @@ async function run() {
     await drawer.waitFor({ state: "visible", timeout: 3000 });
     await page.keyboard.press("Escape");
     await drawer.waitFor({ state: "detached", timeout: 3000 });
-
-    // Test Frost <-> Obsidian theme toggle
-    const frostBtn = page.getByRole("button", {
-      name: /Switch to Obsidian dark theme/i,
-    });
-    await frostBtn.click();
-    const darkThemeAttr = await page.evaluate(
-      () => document.documentElement.dataset.theme
-    );
-    if (darkThemeAttr !== "dark") {
-      throw new Error(`Expected data-theme="dark", got "${darkThemeAttr}"`);
-    }
-    await page
-      .getByRole("button", { name: /Switch to Frost mist theme/i })
-      .click();
 
     // Jump to Beyond Code (04/05), wait for deterministic scroll arrival, play 4-note arpeggio & capture piano.png
     await page.locator('nav[aria-label="Chapter waypoints"] button').nth(3).click();
@@ -206,7 +237,7 @@ async function run() {
     if (pianoCardTop > 220) {
       throw new Error(`Beyond Code card not cleanly framed (cardTop=${pianoCardTop})`);
     }
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, "piano.png") });
+    await captureScreenshot(page, "piano.png");
 
     // Verify sub-routes render cleanly
     for (const route of ["/resume", "/projects/waygo"]) {
@@ -252,9 +283,7 @@ async function run() {
       );
     }
 
-    await mobilePage.screenshot({
-      path: path.join(SCREENSHOT_DIR, "mobile.png"),
-    });
+    await captureScreenshot(mobilePage, "mobile.png");
     await mobileContext.close();
 
     const allErrors = [...desktopErrors, ...mobileErrors];

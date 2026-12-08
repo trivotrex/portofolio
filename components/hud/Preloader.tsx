@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
 import gsap from "gsap";
 import {
   markPreloaderComplete,
@@ -38,7 +37,6 @@ export function Preloader({
 
     let fontsDone = false;
     let sceneDone = !enableWebGL || scrollTelemetry.sceneReady;
-    let managerRatio = 1;
     let finished = false;
     let rafId = 0;
     let completeTimerId = 0;
@@ -50,11 +48,6 @@ export function Preloader({
       fontsDone = true;
       if (!finished) setStatusLabel("FONTS // LOCKED");
     });
-
-    const prevOnProgress = THREE.DefaultLoadingManager.onProgress;
-    THREE.DefaultLoadingManager.onProgress = (_url, loaded, total) => {
-      managerRatio = total > 0 ? loaded / total : 1;
-    };
 
     const unsubScene = subscribeSceneReady(() => {
       sceneDone = true;
@@ -91,9 +84,8 @@ export function Preloader({
       const elapsed = performance.now() - startedAt;
       const minTimeline = Math.min(1, elapsed / 720);
       const assetFactor =
-        (fontsDone ? 0.35 : 0.12) +
-        managerRatio * 0.25 +
-        (sceneDone ? 0.4 : 0.12);
+        (fontsDone ? 0.48 : 0.16) +
+        (sceneDone ? 0.52 : 0.16);
 
       const target =
         elapsed > 2100 ? 100 : Math.min(100, minTimeline * assetFactor * 100);
@@ -128,7 +120,6 @@ export function Preloader({
       window.clearTimeout(completeTimerId);
       window.clearTimeout(hardFailsafeId);
       unsubScene();
-      THREE.DefaultLoadingManager.onProgress = prevOnProgress;
     };
   }, [enableWebGL, prefersReducedMotion, start]);
 

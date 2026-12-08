@@ -27,3 +27,7 @@
 ## 7. Deterministic Programmatic Lenis Scroll Arrival
 - **Decision:** Programmatic `scrollTo(...)` calls in `SmoothScrollProvider.tsx` resolve element targets against `window.scrollY` and pass a finite `duration: 0.75` with cubic ease-out (`1 - (1 - t)^3`) to `lenis.scrollTo(...)`.
 - **Rationale:** Relying solely on `lerp: 0.085` for programmatic waypoint jumps creates an asymptotic tail that can trigger browser/Playwright scroll-into-view interference during slow GPU frames; finite cubic ease-out lands deterministically with zero drift.
+
+## 8. Lazy Three.js Chunk Isolation (`lib/cameraSpline.ts`)
+- **Decision:** Extracted `createCameraSplines()` into `lib/cameraSpline.ts` and removed `import * as THREE from "three"` from `lib/scroll.ts` and `components/hud/Preloader.tsx`.
+- **Rationale:** Kept Three.js strictly inside dynamically imported canvas chunks (`SceneRoot`, `HarmonicWavePlane`), cutting initial First Load JS on `/` from `282 kB` down to `179 kB` (`-103 kB`), `/projects/[slug]` from `224 kB` to `121 kB`, and `/resume` from `217 kB` to `115 kB`.

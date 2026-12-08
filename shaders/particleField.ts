@@ -35,7 +35,7 @@ void main() {
   float d = length(vUv - vec2(0.5));
   if (d > 0.5) discard;
 
-  float alpha = (1.0 - smoothstep(0.2, 0.5, d)) * vDepthFade * mix(0.48, 0.62, uThemeMix);
+  float alpha = (1.0 - smoothstep(0.2, 0.5, d)) * vDepthFade * mix(0.32, 0.56, uThemeMix);
 
   vec3 frostCol = vec3(0.14, 0.18, 0.24);
   vec3 darkCol = vec3(0.72, 0.84, 0.94);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   createCrystalFresnelUniforms,
@@ -17,10 +17,15 @@ interface HeroPolyhedronProps {
 }
 
 export function HeroPolyhedron({ detail }: HeroPolyhedronProps) {
+  const { viewport } = useThree();
   const rootRef = useRef<THREE.Group>(null);
   const outerRef = useRef<THREE.Mesh>(null);
   const innerRef = useRef<THREE.LineSegments>(null);
   const ringRef = useRef<THREE.Group>(null);
+
+  const isWideDesktop = viewport.aspect > 1.25;
+  const xPos = isWideDesktop ? 1.15 : 0.0;
+  const yPos = isWideDesktop ? 0.14 : 0.42;
 
   const uniforms = useMemo(() => createCrystalFresnelUniforms(), []);
 
@@ -151,7 +156,7 @@ export function HeroPolyhedron({ detail }: HeroPolyhedronProps) {
   });
 
   return (
-    <group ref={rootRef} position={[0.35, 0.42, 0]}>
+    <group ref={rootRef} position={[xPos, yPos, 0]}>
       <mesh
         ref={outerRef}
         geometry={assets.outerGeo}

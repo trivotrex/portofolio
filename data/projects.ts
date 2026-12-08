@@ -151,10 +151,10 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     artifact: {
       kind: "waygo-globe",
       telemetryCode: "ART-01 // TRANSIT_ATLAS",
-      worldPosition: [2.4, -6.2, -12.0],
-      cameraFocusPosition: [0.3, -5.85, -8.3],
-      cameraFocusTarget: [2.15, -6.2, -12.0],
-      scrollAnchor: 0.39,
+      worldPosition: [1.65, -6.2, -12.0],
+      cameraFocusPosition: [0.1, -5.85, -8.4],
+      cameraFocusTarget: [1.45, -6.2, -12.0],
+      scrollAnchor: 0.375,
       stationAlign: "left",
       metrics: [
         { label: "Render Loop", value: "60fps WebGL" },
@@ -207,9 +207,9 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     artifact: {
       kind: "skillforge-nodes",
       telemetryCode: "ART-02 // MATCH_TOPOLOGY",
-      worldPosition: [-2.4, -9.0, -18.5],
-      cameraFocusPosition: [-0.3, -8.65, -14.8],
-      cameraFocusTarget: [-2.15, -9.0, -18.5],
+      worldPosition: [-1.75, -9.0, -18.5],
+      cameraFocusPosition: [-0.1, -8.65, -14.9],
+      cameraFocusTarget: [-1.55, -9.0, -18.5],
       scrollAnchor: 0.54,
       stationAlign: "right",
       metrics: [
@@ -258,9 +258,9 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     artifact: {
       kind: "data-topology",
       telemetryCode: "ART-03 // DATA_TOPOLOGY",
-      worldPosition: [2.3, -11.6, -24.8],
-      cameraFocusPosition: [0.25, -11.2, -21.0],
-      cameraFocusTarget: [2.05, -11.6, -24.8],
+      worldPosition: [1.7, -11.6, -24.8],
+      cameraFocusPosition: [0.1, -11.2, -21.1],
+      cameraFocusTarget: [1.5, -11.6, -24.8],
       scrollAnchor: 0.69,
       stationAlign: "left",
       metrics: [

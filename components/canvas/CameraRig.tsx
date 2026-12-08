@@ -5,8 +5,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import * as THREE from "three";
 import { FLAGSHIP_PROJECTS } from "@/data/projects";
+import { createCameraSplines } from "@/lib/cameraSpline";
 import {
-  createCameraSplines,
   remapProgressToSplineT,
   scrollTelemetry,
   subscribeFocus,

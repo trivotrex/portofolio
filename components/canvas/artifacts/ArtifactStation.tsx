@@ -68,7 +68,7 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
     const focused = scrollTelemetry.focusedSlug === project.slug;
     const anchor = artifact?.scrollAnchor ?? 0.5;
     const distanceOnSpline = Math.abs(scrollTelemetry.progress - anchor);
-    const inCorridorWindow = focused || distanceOnSpline <= 0.175;
+    const inCorridorWindow = focused || distanceOnSpline <= 0.155;
 
     const target = focused ? 1.0 : isHoveredRef.current ? 0.85 : 0.0;
     hoverTargetRef.current = target;
@@ -84,7 +84,7 @@ export function ArtifactStation({ project, children }: ArtifactStationProps) {
       if (inCorridorWindow) {
         const proximity = focused
           ? 1.0
-          : THREE.MathUtils.clamp(1.0 - Math.max(0, distanceOnSpline - 0.115) / 0.06, 0.01, 1.0);
+          : THREE.MathUtils.clamp(1.0 - Math.max(0, distanceOnSpline - 0.10) / 0.055, 0.01, 1.0);
         const scale = proximity * (1.0 + hoverValueRef.current * 0.07);
         groupRef.current.scale.setScalar(scale);
         groupRef.current.position.y =

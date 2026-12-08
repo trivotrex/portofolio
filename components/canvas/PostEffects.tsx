@@ -18,17 +18,23 @@ export function PostEffects() {
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    scrollTelemetry.velocity = THREE.MathUtils.damp(
+      scrollTelemetry.velocity,
+      0,
+      9.0,
+      dt
+    );
     scrollTelemetry.smoothVelocity = THREE.MathUtils.damp(
       scrollTelemetry.smoothVelocity,
       scrollTelemetry.velocity,
-      8.5,
+      10.0,
       dt
     );
 
     if (caRef.current) {
       const speed = Math.abs(scrollTelemetry.smoothVelocity);
-      // Chromatic aberration activates ONLY during rapid scroll velocity
-      const shift = speed > 0.08 ? Math.min((speed - 0.08) * 0.0022, 0.0042) : 0;
+      // Chromatic aberration activates strictly during rapid scroll motion (zero when stationary)
+      const shift = speed > 0.35 ? Math.min((speed - 0.35) * 0.0014, 0.0026) : 0;
       caRef.current.offset.set(shift, shift * 0.65);
     }
   });

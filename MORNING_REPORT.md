@@ -66,3 +66,21 @@ See `DECISIONS.md` for full details:
 2. **Swap Project Screenshots or Visuals:** Replace or add images inside `public/projects/` and update `previewImage` / `gallery` in `data/projects.ts` for `/projects/[slug]` detail pages.
 3. **Update Personal Links or Bio:** Edit `data/profile.ts` to update UC committees, certifications, email, or `SITE_COPY` in `data/projects.ts`.
 4. **Untracked Local File:** Your existing `cv-ats.html` in the root folder was left completely untouched.
+
+---
+
+## 6. Creative Director Audit & Polish Upgrades
+
+Following the initial 7-phase delivery, a full visual, shader, and bundle audit implemented these concrete upgrades:
+
+- **Bundle Optimization (`-103 kB` Initial First Load JS):** Extracted `createCameraSplines()` into [lib/cameraSpline.ts](file:///d:/Code/Portofolio/lib/cameraSpline.ts) and removed eager `three` imports from `lib/scroll.ts` and `components/hud/Preloader.tsx`.
+  - `/` First Load JS: **`282 kB` → `179 kB`**
+  - `/projects/[slug]` First Load JS: **`224 kB` → `121 kB`**
+  - `/resume` First Load JS: **`217 kB` → `115 kB`**
+- **Stationary Chromatic Aberration Zeroing (`components/canvas/PostEffects.tsx`):** Added per-frame decay on `scrollTelemetry.velocity` and tightened the aberration threshold (`speed > 0.35`, max offset `0.0026`), eliminating subtle RGB ghosting on stationary renders while keeping optical velocity dispersion active during fast scroll bursts.
+- **Shader & Spatial Framing Refinement (`HeroPolyhedron.tsx`, `shaders/crystalFresnel.ts`, `shaders/particleField.ts`, `data/projects.ts`, `lib/scroll.ts`):**
+  - Responsively shifted the Hero crystal centerpiece right on desktop (`viewport.aspect > 1.25`) so the enlarged `clamp(2.55rem, 4.9vw, 4.25rem)` display lockup sits alongside the crystal rather than occluding its core, while staying centered on mobile (`390×844`).
+  - Refined Fresnel curve (`smoothstep(0.06, 0.94, pow(1.0 - ndotv, 2.35))`), dual-light specular highlights, reduced dispersion (`0.062`), and softer Frost Mist particle opacity (`0.32`) for superior typography contrast.
+  - Calibrated artifact spline framing (`0.375` Waygo, `0.54` SkillForge, `0.69` Data Topology) and corridor window (`0.155`) so each artifact sits cleanly isolated beside its card.
+- **Igloo Perimeter Hairlines & `expo.out` Motion (`app/globals.css`, `HudFrame.tsx`, `HeroChapter.tsx`, `ArchitecturalDrawer.tsx`, `DossierDrawer.tsx`):** Added a persistent 1px full-viewport perimeter frame with four corner `+` registration marks, palette-themed scrollbars, coordinate telemetry (`-7.26°S 112.75°E`), and GSAP `expo.out` entrance transitions.
+- **Synchronized DOM + WebGL Dark/Light Verification (`SceneRoot.tsx`, `scripts/verify.mjs`):** Exposed `data-webgl-theme` (`light` / `dark`) from live `scrollTelemetry.themeMix` convergence (`< 0.015` / `> 0.985`), enforced zero HTTP `>= 400` responses, zero app/React/GLSL warnings (filtering only Chromium SwiftShader ReadPixels driver and R3F internal `THREE.Clock` deprecation messages), and captured `screenshots/obsidian.png`.

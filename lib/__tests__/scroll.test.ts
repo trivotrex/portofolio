@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { createCameraSplines } from "@/lib/cameraSpline";
 import {
   CAMERA_LOOKAT_POINTS,
   CAMERA_POSITION_POINTS,
   clamp01,
   computeChapterIndex,
-  createCameraSplines,
   getActiveArtifactSlug,
 } from "@/lib/scroll";
 
@@ -29,7 +29,7 @@ describe("scroll spline & chapter telemetry", () => {
 
   it("identifies the nearest flagship artifact along the spline", () => {
     expect(getActiveArtifactSlug(0.1)).toBeNull();
-    expect(getActiveArtifactSlug(0.39)).toBe("waygo");
+    expect(getActiveArtifactSlug(0.375)).toBe("waygo");
     expect(getActiveArtifactSlug(0.54)).toBe("skillforge");
     expect(getActiveArtifactSlug(0.69)).toBe("data-topology-engine");
     expect(getActiveArtifactSlug(0.95)).toBeNull();

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
 import { audioEngine } from "@/lib/audio";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
@@ -18,12 +19,22 @@ export function ArchitecturalDrawer({
   onClose,
 }: ArchitecturalDrawerProps) {
   const { stop, start } = useSmoothScroll();
+  const panelRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!project) return;
 
     stop();
     document.body.style.overflow = "hidden";
+
+    const panel = panelRef.current;
+    if (panel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.fromTo(
+        panel,
+        { x: 36, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.42, ease: "expo.out", clearProps: "transform" }
+      );
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -34,6 +45,7 @@ export function ArchitecturalDrawer({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      if (panel) gsap.killTweensOf(panel);
       document.body.style.overflow = "";
       start();
       window.removeEventListener("keydown", handleKeyDown);
@@ -60,6 +72,7 @@ export function ArchitecturalDrawer({
 
       {/* Drawer Sheet */}
       <aside
+        ref={panelRef}
         data-lenis-prevent
         className="relative z-10 flex max-h-[88vh] w-full flex-col border-t border-[var(--hairline-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] backdrop-blur-xl sm:max-h-screen sm:max-w-[540px] sm:border-l sm:border-t-0"
       >

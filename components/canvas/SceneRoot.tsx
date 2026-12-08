@@ -47,9 +47,14 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
-function SceneController() {
+function SceneController({
+  wrapperRef,
+}: {
+  wrapperRef: React.RefObject<HTMLDivElement | null>;
+}) {
   const { gl, scene, camera } = useThree();
   const compiledRef = useRef(false);
+  const lastAttrRef = useRef<string>("");
 
   const frostBg = useMemo(() => new THREE.Color("#dce1e7"), []);
   const darkBg = useMemo(() => new THREE.Color("#090b0e"), []);
@@ -70,7 +75,7 @@ function SceneController() {
     scrollTelemetry.themeMix = THREE.MathUtils.damp(
       scrollTelemetry.themeMix,
       scrollTelemetry.targetThemeMix,
-      7.0,
+      9.5,
       dt
     );
 
@@ -85,6 +90,19 @@ function SceneController() {
         0.058,
         scrollTelemetry.themeMix
       );
+    }
+
+    if (wrapperRef.current) {
+      const state =
+        scrollTelemetry.themeMix < 0.015
+          ? "light"
+          : scrollTelemetry.themeMix > 0.985
+            ? "dark"
+            : "transitioning";
+      if (state !== lastAttrRef.current) {
+        wrapperRef.current.dataset.webglTheme = state;
+        lastAttrRef.current = state;
+      }
     }
 
     if (!compiledRef.current) {
@@ -104,6 +122,7 @@ interface SceneRootProps {
 export function SceneRoot({ tierConfig }: SceneRootProps) {
   const [contextLost, setContextLost] = useState(false);
   const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   const handleContextLost = useCallback((event: Event) => {
     event.preventDefault();
@@ -144,6 +163,8 @@ export function SceneRoot({ tierConfig }: SceneRootProps) {
 
   return (
     <div
+      ref={wrapperRef}
+      data-webgl-theme="light"
       className="fixed inset-0 z-0"
       aria-hidden="true"
     >
@@ -173,7 +194,7 @@ export function SceneRoot({ tierConfig }: SceneRootProps) {
             dom.addEventListener("webglcontextrestored", handleContextRestored);
           }}
         >
-          <SceneController />
+          <SceneController wrapperRef={wrapperRef} />
           <CameraRig />
           <SpatialEnvironment />
           <HeroPolyhedron detail={tierConfig.geometryDetail} />

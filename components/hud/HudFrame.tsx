@@ -46,10 +46,30 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
   };
 
   return (
-    <header
-      aria-label="Spatial telemetry HUD"
-      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-6"
-    >
+    <>
+      {/* Subtle 1px full-viewport architectural perimeter hairline & corner registration marks */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-3 z-20 border border-[var(--hairline)] sm:inset-5"
+      >
+        <span className="absolute -left-[5px] -top-[8px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
+          +
+        </span>
+        <span className="absolute -right-[5px] -top-[8px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
+          +
+        </span>
+        <span className="absolute -bottom-[7px] -left-[5px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
+          +
+        </span>
+        <span className="absolute -bottom-[7px] -right-[5px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
+          +
+        </span>
+      </div>
+
+      <header
+        aria-label="Spatial telemetry HUD"
+        className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-7"
+      >
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Top-left Brand Mark */}
@@ -98,22 +118,10 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
         </div>
       </div>
 
-      {/* Corner Registration Crosshairs (mid-viewport subtle ticks on desktop) */}
-      <div
-        aria-hidden="true"
-        className="hidden items-center justify-between font-mono text-[12px] text-[var(--ink-telemetry)] opacity-65 sm:flex"
-      >
-        <span>+</span>
-        <span>+</span>
-      </div>
-
       {/* Bottom Bar */}
       <div className="flex items-end justify-between gap-4">
         {/* Bottom-left Coordinate Readout */}
         <div className="flex items-center gap-3 border border-[var(--hairline)] bg-[var(--bg-surface)] px-2.5 py-1 backdrop-blur-md">
-          <span aria-hidden="true" className="font-mono text-[11px] text-[var(--ink-telemetry)]">
-            +
-          </span>
           <CursorCoordsReadout />
           <span className="hidden border-l border-[var(--hairline)] pl-2.5 font-mono text-[10px] tracking-[0.1em] text-[var(--ink-telemetry)] sm:inline">
             TIER:{tier.toUpperCase()}
@@ -148,5 +156,6 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
         </nav>
       </div>
     </header>
+    </>
   );
 }
