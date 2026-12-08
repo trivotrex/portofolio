@@ -1,19 +1,195 @@
-import type { ProjectCategory, ProjectItem } from "@/types/portfolio";
+import type {
+  ChapterMeta,
+  PianoChordVoicing,
+  ProjectCategory,
+  ProjectItem,
+  SiteCopyConfig,
+} from "@/types/portfolio";
 
 export const PROJECT_CATEGORIES: readonly ("All" | ProjectCategory)[] = [
   "All",
-  "Full-Stack",
   "Geospatial & 3D",
+  "Full-Stack",
+  "Data Science",
   "Interactive Tools",
   "Creative & Media",
 ] as const;
 
-export const PROJECTS: ProjectItem[] = [
+export const CHAPTERS: readonly ChapterMeta[] = [
+  {
+    id: "origin",
+    index: 0,
+    indexLabel: "01/05",
+    code: "ORIGIN",
+    title: "Nathaniel Bonafena",
+    scrollStart: 0.0,
+    scrollEnd: 0.16,
+    scrollTarget: 0.0,
+  },
+  {
+    id: "architecture",
+    index: 1,
+    indexLabel: "02/05",
+    code: "ARCHITECTURE",
+    title: "Engineering + Data",
+    scrollStart: 0.16,
+    scrollEnd: 0.32,
+    scrollTarget: 0.22,
+  },
+  {
+    id: "artifacts",
+    index: 2,
+    indexLabel: "03/05",
+    code: "ARTIFACTS",
+    title: "Selected Works",
+    scrollStart: 0.32,
+    scrollEnd: 0.74,
+    scrollTarget: 0.39,
+  },
+  {
+    id: "harmonics",
+    index: 3,
+    indexLabel: "04/05",
+    code: "HARMONICS",
+    title: "Beyond Code",
+    scrollStart: 0.74,
+    scrollEnd: 0.9,
+    scrollTarget: 0.82,
+  },
+  {
+    id: "transmission",
+    index: 4,
+    indexLabel: "05/05",
+    code: "TRANSMISSION",
+    title: "Direct Contact",
+    scrollStart: 0.9,
+    scrollEnd: 1.0,
+    scrollTarget: 0.98,
+  },
+] as const;
+
+export const SITE_COPY: SiteCopyConfig = {
+  brandMark: "NATHANIEL BONAFENA // DEV + DATA",
+  heroTitle: "Nathaniel Bonafena",
+  heroRole: "Software Engineering · Data Science · Spatial WebGL",
+  heroStatement:
+    "Architecting full-stack web systems, relational data models, and tactile 3D interfaces from Surabaya.",
+  heroCta: "Inspect Artifacts",
+  architectureHeading: "Engineered precision from schema to viewport.",
+  architectureThesis:
+    "Information Systems & Data Science scholar at Universitas Ciputra (Diamond Scholarship). I design end-to-end systems where PostgreSQL integrity, analytical modeling, and 60fps spatial interfaces operate as a single calibrated instrument.",
+  worksHeading: "Selected 3D Artifacts",
+  worksSubhead:
+    "Three spatial instruments positioned along the camera trajectory. Select any artifact in space or via its telemetry station to lock focus and open its architectural dossier.",
+  pianoHeading: "Beyond Code — Data Meets Classical Piano",
+  pianoTagline: "Harmonic Structure · Acoustic Phrasing · Standing Waves",
+  pianoDescription:
+    "Classical piano study trains the same discipline as statistical modeling and systems engineering: voicing clarity across concurrent lines, temporal control under load, and sensitivity to harmonic proportion. Move across the wave plane or trigger a 4-note chord arpeggio to inspect live interference geometry.",
+  contactHeading: "Initiate Transmission",
+  contactSubhead:
+    "Available for software engineering, data science, and creative technology roles or collaborations.",
+};
+
+export const PIANO_CHORDS: readonly PianoChordVoicing[] = [
+  {
+    id: "cmaj9",
+    name: "C Major 9",
+    notation: "Cmaj9",
+    character: "Open crystalline fifths & suspended ninth",
+    notes: ["C4", "G4", "B4", "D5"],
+    frequencies: [261.63, 392.0, 493.88, 587.33],
+    ratios: [1.0, 1.498, 1.888, 2.245],
+  },
+  {
+    id: "am9",
+    name: "A Minor 9",
+    notation: "Am9",
+    character: "Nocturnal contrapuntal voicing",
+    notes: ["A3", "E4", "G4", "B4"],
+    frequencies: [220.0, 329.63, 392.0, 493.88],
+    ratios: [1.0, 1.498, 1.782, 2.245],
+  },
+  {
+    id: "fmaj7-sharp11",
+    name: "F Lydian",
+    notation: "Fmaj7#11",
+    character: "Impressionist upper-partial shimmer",
+    notes: ["F3", "C4", "E4", "B4"],
+    frequencies: [174.61, 261.63, 329.63, 493.88],
+    ratios: [1.0, 1.498, 1.888, 2.828],
+  },
+  {
+    id: "d9sus",
+    name: "D9 Dominant",
+    notation: "D9",
+    character: "Warm resonant resolution vector",
+    notes: ["D3", "A3", "D4", "F#4"],
+    frequencies: [146.83, 220.0, 293.66, 369.99],
+    ratios: [1.0, 1.498, 2.0, 2.52],
+  },
+] as const;
+
+/**
+ * FLAGSHIP_PROJECTS
+ * Edit copy, links, stack tags, and telemetry metrics here without touching WebGL code.
+ * Each flagship entry binds to its 3D artifact along the camera spline via `artifact.kind`.
+ */
+export const FLAGSHIP_PROJECTS: ProjectItem[] = [
+  {
+    slug: "waygo",
+    index: "01",
+    title: "Waygo",
+    subtitle: "3D Global Public Transit Atlas",
+    category: "Geospatial & 3D",
+    featured: true,
+    year: "2026",
+    role: "Creator & Creative Technologist",
+    status: "Live",
+    domainLabel: "gowaygo.vercel.app",
+    liveUrl: "https://gowaygo.vercel.app",
+    previewType: "waygo-atlas",
+    artifact: {
+      kind: "waygo-globe",
+      telemetryCode: "ART-01 // TRANSIT_ATLAS",
+      worldPosition: [2.4, -6.2, -12.0],
+      cameraFocusPosition: [0.3, -5.85, -8.3],
+      cameraFocusTarget: [2.15, -6.2, -12.0],
+      scrollAnchor: 0.39,
+      stationAlign: "left",
+      metrics: [
+        { label: "Render Loop", value: "60fps WebGL" },
+        { label: "Camera", value: "Cinematic Descent" },
+        { label: "Telemetry", value: "Fares + Arrivals" },
+      ],
+    },
+    summary:
+      "3D global public transit atlas engineered with Next.js, cinematic 3D globe descent animations, geocoding search, corridor routing layers, fare bands, and live arrival telemetry.",
+    problem:
+      "Urban transit networks are fragmented across isolated city apps and flat static PDFs, obscuring cross-city network geometry, corridor transfers, and fare structures.",
+    architecture:
+      "Coupled a WebGL 3D globe renderer with smooth cinematic descent transitions, geocoding lookup, and structured transit corridor layers. Route geometry, fare breakdowns, and arrival intervals stay synchronized with viewport state and search selection.",
+    highlights: [
+      "Cinematic 3D orbital-to-street descent animations across metropolitan rail corridors",
+      "Real-time geocoding lookup paired with transit line and station overlay geometry",
+      "Structured fare comparison bands and live-style arrival interval telemetry",
+      "Globally deployed on Vercel with responsive pointer and touch navigation",
+    ],
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "WebGL / 3D Globe",
+      "Geocoding API",
+      "Tailwind CSS",
+      "Vercel",
+    ],
+    impactNote:
+      "Translates complex multi-city urban rail topology and arrival data into an intuitive spatial atlas.",
+  },
   {
     slug: "skillforge",
-    index: "01",
+    index: "02",
     title: "SkillForge",
-    subtitle: "Verified campus squad matching & talent board",
+    subtitle: "Campus Organization & Competition Recruitment Platform",
     category: "Full-Stack",
     featured: true,
     year: "2026",
@@ -24,75 +200,108 @@ export const PROJECTS: ProjectItem[] = [
     previewType: "image",
     previewImage: {
       src: "/projects/skillforge.png",
-      alt: "SkillForge live web application showing the verified campus board and interactive role fit simulator",
+      alt: "SkillForge live web application showing verified campus recruitment and role fit simulator",
       caption:
-        "Live role simulator, verified .ac.id/.edu onboarding, and multi-campus opportunity board.",
+        "Verified .ac.id/.edu onboarding, interactive role-fit simulator, and multi-campus recruitment board.",
+    },
+    artifact: {
+      kind: "skillforge-nodes",
+      telemetryCode: "ART-02 // MATCH_TOPOLOGY",
+      worldPosition: [-2.4, -9.0, -18.5],
+      cameraFocusPosition: [-0.3, -8.65, -14.8],
+      cameraFocusTarget: [-2.15, -9.0, -18.5],
+      scrollAnchor: 0.54,
+      stationAlign: "right",
+      metrics: [
+        { label: "Backend", value: "Supabase Postgres" },
+        { label: "Auth Gate", value: ".ac.id / .edu OTP" },
+        { label: "Pitch Fit", value: "< 30s Scoring" },
+      ],
     },
     summary:
-      "Campus networking and verified skill-matching web application built with Next.js, TypeScript, and Supabase for hackathons, student startups, and campus organizations.",
+      "Full-stack campus organization and competition recruitment platform built with Next.js, Supabase, and Vercel, connecting verified university builders via structured skill-fit matching.",
     problem:
-      "University builders struggle to assemble reliable cross-functional teams across majors and campuses because generic social feeds lack structured skill verification, role clarity, and low-friction pitching.",
+      "University builders struggle to recruit reliable cross-disciplinary teammates for hackathons, student startups, and campus organizations because generic social feeds lack verified credentials and structured role matching.",
     architecture:
-      "Built on Next.js App Router and TypeScript backed by Supabase Postgres, Auth, and Storage. Campus identity is gated with .ac.id and .edu OTP email verification, while profiles, project listings, and skill-fit scoring resolve cleanly across a relational schema with responsive mobile-first layouts and bilingual EN/ID support.",
+      "Architected on Next.js App Router and TypeScript backed by Supabase Postgres, Auth, and Storage. Campus identity is enforced through .ac.id and .edu OTP email verification while relational queries compute live skill-fit scores across bilingual EN/ID recruitment boards.",
     highlights: [
-      "Interactive live role simulator calculating skill-fit before candidates pitch in 30 seconds",
-      "Verified .ac.id & .edu campus email OTP onboarding and peer-vouched skill profiles",
-      "Searchable, keyboard-accessible directory filtering by campus, track, category, and skills",
-      "Private shortlisted squad chat and Supabase Storage media delivery",
+      "Interactive live role-fit simulator scoring candidate-to-team compatibility in under 30 seconds",
+      "Verified .ac.id and .edu campus email OTP onboarding with peer-vouched skill graphs",
+      "Keyboard-accessible relational directory filtering by campus, competition track, and stack",
+      "Private shortlisted squad messaging and Supabase Storage asset delivery deployed on Vercel",
     ],
     stack: [
       "Next.js (App Router)",
       "TypeScript",
-      "Tailwind CSS",
       "Supabase Postgres",
       "Supabase Auth & Storage",
-    ],
-    impactNote:
-      "Production multi-campus directory active across UC with expansion tracks for BINUS, ITB, ITS, IPB, and Atma Jaya.",
-  },
-  {
-    slug: "waygo",
-    index: "02",
-    title: "Waygo",
-    subtitle: "Global 3D public transit atlas",
-    category: "Geospatial & 3D",
-    featured: true,
-    year: "2026",
-    role: "Creator & Creative Technologist",
-    status: "Live",
-    domainLabel: "gowaygo.vercel.app",
-    liveUrl: "https://gowaygo.vercel.app",
-    previewType: "waygo-atlas",
-    summary:
-      "3D global public transit atlas deployed on Vercel featuring scroll-driven globe camera transitions, geocoding search, transit line visualization, fare info, and arrival estimates.",
-    problem:
-      "Public transit information is fragmented across city-specific apps and static PDF maps, making cross-city comparison of network geometry, fares, and headways slow and disconnected.",
-    architecture:
-      "Engineered a WebGL/3D globe experience coupled with scroll-linked camera interpolation, geocoding queries, and structured transit corridor layers. Route geometry, fare bands, and estimated arrival intervals synchronize cleanly with viewport scroll state and user search selections.",
-    highlights: [
-      "Smooth scroll-driven 3D globe transitions across global metropolitan transit networks",
-      "Integrated geocoding lookup paired with transit line and station overlay rendering",
-      "Contextual fare/pricing breakdown and live-style arrival estimation panels",
-      "Deployed globally on Vercel with responsive touch and desktop navigation",
-    ],
-    stack: [
-      "Next.js",
-      "TypeScript",
-      "3D Globe & Geospatial Viz",
-      "Geocoding API",
       "Tailwind CSS",
       "Vercel",
     ],
     impactNote:
-      "Interactive geospatial showcase translating complex urban rail and transit data into fluid spatial exploration.",
+      "Active across Universitas Ciputra with multi-campus expansion tracks for BINUS, ITB, ITS, IPB, and Atma Jaya.",
   },
   {
-    slug: "unfoldly",
+    /* PROJECT 03 — DATA SCIENCE / ANALYTICS SHOWCASE: Edit title, URLs, and metrics freely here */
+    slug: "data-topology-engine",
     index: "03",
+    title: "Spatial Demand & Cohort Topology",
+    subtitle: "Interactive Statistical & Relational Data Modeling Showcase",
+    category: "Data Science",
+    featured: true,
+    year: "2026",
+    role: "Data Scientist & Systems Architect",
+    status: "Case study",
+    domainLabel: "analytics // python + sql",
+    repoUrl: "https://github.com/trivotrex",
+    previewType: "data-topology",
+    artifact: {
+      kind: "data-topology",
+      telemetryCode: "ART-03 // DATA_TOPOLOGY",
+      worldPosition: [2.3, -11.6, -24.8],
+      cameraFocusPosition: [0.25, -11.2, -21.0],
+      cameraFocusTarget: [2.05, -11.6, -24.8],
+      scrollAnchor: 0.69,
+      stationAlign: "left",
+      metrics: [
+        { label: "Pipeline", value: "Python + SQL" },
+        { label: "Modeling", value: "Multi-Modal KDE" },
+        { label: "Surface", value: "4,096 Vertices" },
+      ],
+    },
+    summary:
+      "Applied data science and statistical modeling framework translating multi-dimensional SQL event logs and Python regression pipelines into continuous 3D density topology and contour surfaces.",
+    problem:
+      "Tabular aggregations and static 2D bar charts routinely mask multi-variate interaction peaks, seasonal drift, and cohort clustering anomalies inside relational datasets.",
+    architecture:
+      "Combines PostgreSQL window-function ETL aggregations with Python statistical modeling (pandas, scikit-learn clustering, and kernel density estimation). Normalized spatial surface tensors feed directly into an interactive GLSL height-field and point-cloud mesh for real-time gradient inspection.",
+    highlights: [
+      "Normalized SQL feature extraction using CTEs, rolling window cohorts, and indexed materialized views",
+      "Python statistical modeling pipeline evaluating Gaussian mixture clusters and residual variance",
+      "Anti-aliased GLSL elevation isoline shader synchronized with live 3D sample point clouds",
+      "Modular schema mapping ready to ingest live CSV/Postgres analytical exports",
+    ],
+    stack: [
+      "Python",
+      "SQL (PostgreSQL)",
+      "Statistical Modeling",
+      "Pandas / Scikit-learn",
+      "GLSL Topology Shaders",
+      "TypeScript",
+    ],
+    impactNote:
+      "Demonstrates end-to-end analytical rigor—bridging relational database engineering, statistical modeling, and high-frequency spatial visualization.",
+  },
+];
+
+export const ARCHIVE_PROJECTS: ProjectItem[] = [
+  {
+    slug: "unfoldly",
+    index: "04",
     title: "Unfoldly",
     subtitle: "Interactive digital letters & keepsake studio",
     category: "Interactive Tools",
-    featured: true,
+    featured: false,
     year: "2026",
     role: "Creator & Product Engineer",
     status: "Live",
@@ -120,7 +329,6 @@ export const PROJECTS: ProjectItem[] = [
     stack: [
       "Next.js",
       "TypeScript",
-      "Framer Motion",
       "Tailwind CSS",
       "Bayar.gg Checkout",
       "Vercel",
@@ -130,7 +338,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     slug: "facebook-mobile-ui",
-    index: "04",
+    index: "05",
     title: "Facebook Mobile UI/UX System",
     subtitle: "8-screen high-fidelity component & navigation study",
     category: "Interactive Tools",
@@ -143,7 +351,8 @@ export const PROJECTS: ProjectItem[] = [
     previewImage: {
       src: "/assets/full-figma-img.png",
       alt: "Complete 8-screen Facebook mobile UI/UX component system in Figma",
-      caption: "Full 8-screen component system overview: Login, Home Feed, Marketplace, Menu, and Profile tabs.",
+      caption:
+        "Full 8-screen component system overview: Login, Home Feed, Marketplace, Menu, and Profile tabs.",
     },
     gallery: [
       {
@@ -184,7 +393,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     slug: "trivmuse-piano-studio",
-    index: "05",
+    index: "06",
     title: "trivmuse — Piano & Visual Storytelling",
     subtitle: "Classical piano performance & acoustic study archive",
     category: "Creative & Media",
@@ -200,53 +409,36 @@ export const PROJECTS: ProjectItem[] = [
     problem:
       "Software interfaces often feel mechanical when motion curves and interaction feedback are tuned by arbitrary numbers rather than human pacing and acoustic sensitivity.",
     architecture:
-      "Sustained repertoire practice and recording workflows published via trivmuse, directly informing the Web Audio harmonic keyboard and eased motion language used across this portfolio.",
+      "Sustained repertoire practice and recording workflows published via trivmuse, directly informing the procedural Web Audio harmonic synthesizer and GLSL standing-wave visualizer in this portfolio.",
     highlights: [
       "Classical repertoire study emphasizing dynamic control, voicing, and temporal pacing",
       "Visual storytelling and performance clips curated through trivmuse",
-      "Direct inspiration for custom Web Audio harmonic synthesis and 60fps UI transitions",
+      "Direct inspiration for custom Web Audio harmonic synthesis and 60fps spatial motion",
     ],
-    stack: ["Classical Piano", "Acoustic Performance", "Web Audio API", "Visual Media"],
+    stack: [
+      "Classical Piano",
+      "Acoustic Performance",
+      "Web Audio API",
+      "GLSL Harmonics",
+    ],
     impactNote:
       "Bridges artistic discipline with software engineering through deliberate rhythm and tactile detail.",
   },
 ];
 
-/*
- * MODULAR ENTRY TEMPLATE
- * Copy and append inside PROJECTS above to add new software, data science, hackathon, or creative entries:
- *
- * {
- *   slug: "my-new-project",
- *   index: "06",
- *   title: "Project Title",
- *   subtitle: "Short one-line descriptor",
- *   category: "Full-Stack", // "Full-Stack" | "Geospatial & 3D" | "Interactive Tools" | "Creative & Media"
- *   featured: false,
- *   year: "2026",
- *   role: "Builder & Data Engineer",
- *   status: "Live", // "Live" | "Case study" | "Ongoing"
- *   domainLabel: "example.vercel.app",
- *   liveUrl: "https://example.vercel.app",
- *   repoUrl: "https://github.com/trivotrex/repo",
- *   previewType: "image",
- *   previewImage: {
- *     src: "/projects/example.png",
- *     alt: "Descriptive alt text",
- *   },
- *   summary: "Concise two-sentence overview of what it does and who it serves.",
- *   problem: "The concrete user or engineering problem solved.",
- *   architecture: "How the system, data model, and interface are structured.",
- *   highlights: ["First measurable highlight", "Second highlight"],
- *   stack: ["Next.js", "TypeScript", "Python"],
- *   impactNote: "Observed outcome or scope.",
- * }
- */
+export const PROJECTS: ProjectItem[] = [
+  ...FLAGSHIP_PROJECTS,
+  ...ARCHIVE_PROJECTS,
+];
 
 export function getProjectBySlug(slug: string): ProjectItem | undefined {
   return PROJECTS.find((project) => project.slug === slug);
 }
 
-export function getFeaturedProjects(): ProjectItem[] {
-  return PROJECTS.filter((project) => project.featured);
+export function getFlagshipProjects(): ProjectItem[] {
+  return FLAGSHIP_PROJECTS;
+}
+
+export function getArchiveProjects(): ProjectItem[] {
+  return ARCHIVE_PROJECTS;
 }

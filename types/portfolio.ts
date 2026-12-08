@@ -1,10 +1,57 @@
 export type ProjectCategory =
   | "Full-Stack"
   | "Geospatial & 3D"
+  | "Data Science"
   | "Interactive Tools"
   | "Creative & Media";
 
-export type ProjectPreviewType = "image" | "waygo-atlas" | "piano-media";
+export type ProjectPreviewType =
+  | "image"
+  | "waygo-atlas"
+  | "data-topology"
+  | "piano-media";
+
+export type ArtifactKind =
+  | "waygo-globe"
+  | "skillforge-nodes"
+  | "data-topology";
+
+export type ChapterId =
+  | "origin"
+  | "architecture"
+  | "artifacts"
+  | "harmonics"
+  | "transmission";
+
+export type DeviceTier = "high" | "medium" | "fallback";
+
+export type ThemePolarity = "light" | "dark";
+
+export interface DeviceTierConfig {
+  tier: DeviceTier;
+  dpr: [number, number];
+  particleCount: number;
+  enablePostProcessing: boolean;
+  enableWebGL: boolean;
+  geometryDetail: "high" | "medium" | "low";
+  prefersReducedMotion: boolean;
+}
+
+export interface ArtifactMetric {
+  label: string;
+  value: string;
+}
+
+export interface SpatialArtifactConfig {
+  kind: ArtifactKind;
+  telemetryCode: string;
+  worldPosition: readonly [number, number, number];
+  cameraFocusPosition: readonly [number, number, number];
+  cameraFocusTarget: readonly [number, number, number];
+  scrollAnchor: number;
+  stationAlign: "left" | "right";
+  metrics: readonly ArtifactMetric[];
+}
 
 export interface ProjectImage {
   src: string;
@@ -28,12 +75,51 @@ export interface ProjectItem {
   previewType: ProjectPreviewType;
   previewImage?: ProjectImage;
   gallery?: ProjectImage[];
+  artifact?: SpatialArtifactConfig;
   summary: string;
   problem: string;
   architecture: string;
   highlights: string[];
   stack: string[];
   impactNote: string;
+}
+
+export interface ChapterMeta {
+  id: ChapterId;
+  index: number;
+  indexLabel: string;
+  code: string;
+  title: string;
+  scrollStart: number;
+  scrollEnd: number;
+  scrollTarget: number;
+}
+
+export interface PianoChordVoicing {
+  id: string;
+  name: string;
+  notation: string;
+  character: string;
+  notes: readonly string[];
+  frequencies: readonly [number, number, number, number];
+  ratios: readonly [number, number, number, number];
+}
+
+export interface SiteCopyConfig {
+  brandMark: string;
+  heroTitle: string;
+  heroRole: string;
+  heroStatement: string;
+  heroCta: string;
+  architectureHeading: string;
+  architectureThesis: string;
+  worksHeading: string;
+  worksSubhead: string;
+  pianoHeading: string;
+  pianoTagline: string;
+  pianoDescription: string;
+  contactHeading: string;
+  contactSubhead: string;
 }
 
 export interface CapabilityGroup {

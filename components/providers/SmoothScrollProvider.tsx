@@ -10,9 +10,17 @@ import {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
-import { useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
-import { LENIS_CONFIG } from "@/lib/motionConfig";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  clamp01,
+  scrollTelemetry,
+  setScrollProgress,
+} from "@/lib/scroll";
+import { audioEngine } from "@/lib/audio";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ScrollToOptions {
   offset?: number;
@@ -24,6 +32,7 @@ interface SmoothScrollContextValue {
     target: string | number | HTMLElement,
     options?: ScrollToOptions
   ) => void;
+  scrollToProgress: (progress: number, immediate?: boolean) => void;
   isLenisActive: boolean;
   stop: () => void;
   start: () => void;
@@ -31,21 +40,22 @@ interface SmoothScrollContextValue {
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue>({
   scrollTo: () => {},
+  scrollToProgress: () => {},
   isLenisActive: false,
   stop: () => {},
   start: () => {},
 });
 
-export function useSmoothScroll() {
+export function useSmoothScroll(): SmoothScrollContextValue {
   return useContext(SmoothScrollContext);
 }
 
-function isTouchPrimaryDevice(): boolean {
+function isTouchOrReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
-  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-  const hasTouchPoints =
-    "ontouchstart" in window && navigator.maxTouchPoints > 0;
-  return coarsePointer || hasTouchPoints;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const touch = "ontouchstart" in window && navigator.maxTouchPoints > 0;
+  return reduced || coarse || touch;
 }
 
 export function SmoothScrollProvider({
@@ -54,30 +64,60 @@ export function SmoothScrollProvider({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const prefersReducedMotion = useReducedMotion() ?? false;
   const lenisRef = useRef<Lenis | null>(null);
   const [isLenisActive, setIsLenisActive] = useState(false);
+
+  // Global mouse telemetry (mutates mutable store only — zero React re-renders)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      scrollTelemetry.mousePxX = Math.round(event.clientX);
+      scrollTelemetry.mousePxY = Math.round(event.clientY);
+      scrollTelemetry.mouseNdcX = (event.clientX / w) * 2 - 1;
+      scrollTelemetry.mouseNdcY = -(event.clientY / h) * 2 + 1;
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // Disable Lenis on touch devices, reduced-motion, or printable resume route
-    const shouldDisable =
-      prefersReducedMotion ||
-      pathname === "/resume" ||
-      isTouchPrimaryDevice();
+    const disableLenis = pathname === "/resume" || isTouchOrReducedMotion();
 
-    if (shouldDisable) {
+    if (disableLenis) {
       setIsLenisActive(false);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
-      return;
+
+      const handleNativeScroll = () => {
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const p = docHeight > 0 ? window.scrollY / docHeight : 0;
+        const prevChapter = scrollTelemetry.chapterIndex;
+        const nextChapter = setScrollProgress(p, 0);
+        if (nextChapter !== prevChapter) {
+          audioEngine.playTransitionSweep(nextChapter > prevChapter ? 1 : -1);
+        }
+        ScrollTrigger.update();
+      };
+
+      handleNativeScroll();
+      window.addEventListener("scroll", handleNativeScroll, { passive: true });
+      return () => {
+        window.removeEventListener("scroll", handleNativeScroll);
+      };
     }
 
     const lenis = new Lenis({
-      lerp: LENIS_CONFIG.lerp,
-      duration: LENIS_CONFIG.duration,
-      wheelMultiplier: LENIS_CONFIG.wheelMultiplier,
-      smoothWheel: LENIS_CONFIG.smoothWheel,
+      lerp: 0.085,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
       autoRaf: false,
     });
 
@@ -85,26 +125,46 @@ export function SmoothScrollProvider({
     setIsLenisActive(true);
     document.documentElement.classList.add("lenis", "lenis-smooth");
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    // Lock scroll initially on homepage until Preloader unlocks
+    if (pathname === "/" && !scrollTelemetry.preloaderComplete) {
+      lenis.stop();
+    }
+
+    const handleLenisScroll = (instance: Lenis) => {
+      const prevChapter = scrollTelemetry.chapterIndex;
+      const nextChapter = setScrollProgress(
+        instance.progress,
+        instance.velocity
+      );
+      if (nextChapter !== prevChapter) {
+        audioEngine.playTransitionSweep(nextChapter > prevChapter ? 1 : -1);
+      }
+      ScrollTrigger.update();
     };
-    rafId = window.requestAnimationFrame(raf);
+
+    lenis.on("scroll", handleLenisScroll);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
+      lenis.off("scroll", handleLenisScroll);
       lenis.destroy();
       lenisRef.current = null;
       setIsLenisActive(false);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
     };
-  }, [pathname, prefersReducedMotion]);
+  }, [pathname]);
 
   const scrollTo = useCallback(
     (target: string | number | HTMLElement, options?: ScrollToOptions) => {
-      const offset = options?.offset ?? -72;
-      const immediate = options?.immediate ?? prefersReducedMotion;
+      const offset = options?.offset ?? 0;
+      const immediate = options?.immediate ?? false;
 
       if (lenisRef.current) {
         lenisRef.current.scrollTo(target, {
@@ -136,7 +196,19 @@ export function SmoothScrollProvider({
         });
       }
     },
-    [prefersReducedMotion]
+    []
+  );
+
+  const scrollToProgress = useCallback(
+    (progress: number, immediate = false) => {
+      if (typeof window === "undefined") return;
+      const clamped = clamp01(progress);
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const targetPx = Math.max(0, docHeight * clamped);
+      scrollTo(targetPx, { immediate });
+    },
+    [scrollTo]
   );
 
   const stop = useCallback(() => {
@@ -148,8 +220,8 @@ export function SmoothScrollProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ scrollTo, isLenisActive, stop, start }),
-    [scrollTo, isLenisActive, stop, start]
+    () => ({ scrollTo, scrollToProgress, isLenisActive, stop, start }),
+    [scrollTo, scrollToProgress, isLenisActive, stop, start]
   );
 
   return (

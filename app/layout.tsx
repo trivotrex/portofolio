@@ -1,30 +1,28 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import { MotionProvider } from "@/components/providers/MotionProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { PortfolioShellEffects } from "@/components/effects/PortfolioShellEffects";
 import { PROFILE } from "@/data/profile";
 
-const instrumentSans = Instrument_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-instrument-sans",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains-mono",
+  weight: ["400", "500", "600"],
+  variable: "--font-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(PROFILE.siteUrl),
   title: {
-    default: `${PROFILE.name} — Data Science, Full-Stack & Creative Tech`,
+    default: `${PROFILE.name} — Software Engineering, Data Science & Spatial WebGL`,
     template: `%s · ${PROFILE.name}`,
   },
   description: PROFILE.subhead,
@@ -32,16 +30,15 @@ export const metadata: Metadata = {
     "Nathaniel Bonafena",
     "niel.dev",
     "Data Science",
+    "WebGL",
+    "Three.js",
     "Full-Stack Engineer",
     "Next.js",
     "TypeScript",
     "Supabase",
     "SkillForge",
     "Waygo",
-    "Unfoldly",
     "Universitas Ciputra",
-    "UCDC",
-    "UCIC",
   ],
   authors: [{ name: PROFILE.name }],
   openGraph: {
@@ -49,12 +46,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: PROFILE.siteUrl,
     siteName: PROFILE.handle,
-    title: `${PROFILE.name} — Data Science, Full-Stack & Creative Tech`,
+    title: `${PROFILE.name} — Software Engineering, Data Science & Spatial WebGL`,
     description: PROFILE.subhead,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${PROFILE.name} — Data Science, Full-Stack & Creative Tech`,
+    title: `${PROFILE.name} — Software Engineering, Data Science & Spatial WebGL`,
     description: PROFILE.subhead,
   },
 };
@@ -62,11 +59,11 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    var saved = localStorage.getItem("niel-theme");
-    var theme = saved === "light" || saved === "dark" ? saved : "dark";
+    var saved = localStorage.getItem("niel-spatial-theme");
+    var theme = saved === "light" || saved === "dark" ? saved : "light";
     document.documentElement.dataset.theme = theme;
   } catch (e) {
-    document.documentElement.dataset.theme = "dark";
+    document.documentElement.dataset.theme = "light";
   }
 })();
 `;
@@ -79,9 +76,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
-      className={`${instrumentSans.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -89,16 +86,12 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[8px] focus:bg-[var(--text-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--bg-page)]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[var(--ink-primary)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-[var(--bg-canvas)]"
         >
           Skip to main content
         </a>
         <ThemeProvider>
-          <MotionProvider>
-            <SmoothScrollProvider>
-              <PortfolioShellEffects>{children}</PortfolioShellEffects>
-            </SmoothScrollProvider>
-          </MotionProvider>
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
         </ThemeProvider>
       </body>
     </html>

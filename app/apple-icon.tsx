@@ -13,21 +13,19 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#161513",
-          borderRadius: "40px",
-          border: "4px solid rgba(239, 233, 222, 0.14)",
+          backgroundColor: "#dce1e7",
+          border: "4px solid rgba(17, 19, 23, 0.16)",
         }}
       >
-        <svg width="128" height="128" viewBox="0 0 32 32" fill="none">
-          <rect x="6" y="7" width="3" height="18" rx="1.2" fill="#efe9de" />
-          <path
-            d="M9 8L23 24"
-            stroke="#efe9de"
-            strokeWidth="2.8"
-            strokeLinecap="round"
+        <svg width="116" height="116" viewBox="0 0 32 32" fill="none">
+          <polygon
+            points="16,3 28,10 28,22 16,29 4,22 4,10"
+            stroke="#111317"
+            strokeWidth="1.8"
           />
-          <rect x="23" y="13" width="3" height="12" rx="1.2" fill="#efe9de" />
-          <circle cx="24.5" cy="8.5" r="2.6" fill="#d49b54" />
+          <line x1="16" y1="3" x2="16" y2="29" stroke="#111317" strokeWidth="1" strokeOpacity="0.4" />
+          <line x1="4" y1="10" x2="28" y2="22" stroke="#111317" strokeWidth="1" strokeOpacity="0.4" />
+          <circle cx="16" cy="16" r="3.2" fill="#1d4ed8" />
         </svg>
       </div>
     ),
