@@ -1,0 +1,25 @@
+# Engineering Decisions Log
+
+## 1. React 19 + R3F v9 Ecosystem Pinning
+- **Decision:** Installed `three@0.187.0`, `@react-three/fiber@9.8.2`, `@react-three/drei@10.7.9`, `@react-three/postprocessing@3.2.2`, `postprocessing@6.39.6`, and `gsap@3.15.1` alongside Next.js 15.3 and React 19, removing `framer-motion` and `motion`.
+- **Rationale:** `@react-three/fiber@9.x` and `@react-three/postprocessing@3.2.x` natively declare React 19 peer compatibility without requiring `--legacy-peer-deps` or downgrading Next.js/React. Removing Framer Motion eliminated redundant animation runtime weight once GSAP + Lenis + R3F owned motion.
+
+## 2. Typed TypeScript GLSL Shader Modules (`shaders/*.ts`)
+- **Decision:** Exported vertex/fragment GLSL strings and `THREE.IUniform` factories from strictly typed `.ts` modules (`shaders/crystalFresnel.ts`, `shaders/orbitalArc.ts`, `shaders/dataTopology.ts`, `shaders/harmonicWave.ts`, `shaders/particleField.ts`) instead of raw `.glsl` imports.
+- **Rationale:** Works identically across Next.js 15 webpack, Turbopack, Vitest, and `tsc --noEmit` without brittle webpack loader hacks, while guaranteeing strict TypeScript typing on every uniform.
+
+## 3. Zero-Rerender Telemetry Store (`lib/scroll.ts`) & Piecewise Spline Remapping
+- **Decision:** Continuous scroll progress, velocity, and pointer coordinates write into a mutable singleton (`scrollTelemetry`) read directly in `useFrame` and `requestAnimationFrame` DOM refs. Discrete listeners fire only on chapter transitions, focus lock changes, and scene readiness.
+- **Rationale:** Updating React state on Lenis scroll ticks or pointer moves starves 60fps WebGL rendering. Additionally, `remapProgressToSplineT` maps exact DOM station scroll positions (`0.39` Waygo, `0.54` SkillForge, `0.69` Data Topology) onto the uniform `CatmullRomCurve3` parameter so each 3D artifact centers precisely beside its corresponding DOM station.
+
+## 4. Headless Chromium Verification via `playwright-core` + System Chrome
+- **Decision:** Used `playwright-core` targeting the installed system Chrome binary (`chrome.exe`) with SwiftShader WebGL flags (`--use-gl=angle --use-angle=swiftshader --enable-webgl --ignore-gpu-blocklist`).
+- **Rationale:** Avoids downloading a separate ~200MB Chromium bundle while exercising true headless WebGL2 shader compilation, scroll telemetry, drawer focus, and mobile layout checks in CI/CLI.
+
+## 5. Frost Mist Contrast Calibration (`#DCE1E7`)
+- **Decision:** Set default Frost Mist canvas to `#DCE1E7`, primary ink `#111317`, structural hairlines `rgba(17, 19, 23, 0.09)`, and muted telemetry text `#626c78` (with Obsidian Dark `#090B0E` / `#E6ECF2` toggle).
+- **Rationale:** Pure `#8A94A0` on `#DCE1E7` falls below WCAG 4.5:1 for small monospace telemetry readouts inside translucent frosted panels; `#626c78` preserves the cool slate telemetry tone while keeping small labels crisp and legible.
+
+## 6. WebGL Context-Loss & Tiered Performance Fallback
+- **Decision:** Added `classifyDeviceTier` (`high` | `medium` | `fallback`) plus live `webglcontextlost` / `webglcontextrestored` listeners in `SceneRoot.tsx` falling back to `ReducedMotionBackdrop`.
+- **Rationale:** Prevents black canvases or uncaught exceptions on reduced-motion preferences, software renderers, or GPU context loss under memory pressure.
