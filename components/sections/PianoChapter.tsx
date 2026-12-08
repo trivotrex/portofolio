@@ -67,7 +67,7 @@ export function PianoChapter({ tierConfig }: PianoChapterProps) {
     <section
       id="harmonics"
       aria-label="Beyond Code — Data Meets Classical Piano"
-      className="pointer-events-none relative flex min-h-screen items-center px-6 py-24 sm:px-10"
+      className="pointer-events-none relative flex min-h-[88vh] items-start px-6 pb-24 pt-24 sm:px-14 lg:px-20"
     >
       <div className="pointer-events-auto mx-auto w-full max-w-5xl border border-[var(--hairline)] bg-[var(--bg-surface)] backdrop-blur-md">
         {/* Header Bar */}

@@ -158,8 +158,10 @@ async function run() {
       await scrollToRatio(page, ratio);
     }
 
-    // Frame Waygo station (~38%) & capture projects.png
+    // Frame Waygo station (~38%) & capture projects.png after Lenis + CameraRig converge
     await scrollToRatio(page, 0.38);
+    await page.locator("header").getByText("03/05").waitFor({ state: "visible", timeout: 5000 });
+    await page.waitForTimeout(700);
     await page.getByRole("heading", { name: "Waygo" }).waitFor({ state: "visible" });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "projects.png") });
 
@@ -185,11 +187,25 @@ async function run() {
       .getByRole("button", { name: /Switch to Frost mist theme/i })
       .click();
 
-    // Jump to Beyond Code (04/05), enable sound, play 4-note arpeggio & capture piano.png
+    // Jump to Beyond Code (04/05), wait for deterministic scroll arrival, play 4-note arpeggio & capture piano.png
     await page.locator('nav[aria-label="Chapter waypoints"] button').nth(3).click();
-    await page.waitForTimeout(650);
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById("harmonics");
+        return el ? Math.abs(el.getBoundingClientRect().top - 16) < 6 : false;
+      },
+      undefined,
+      { timeout: 6000 }
+    );
+    await page.waitForTimeout(250);
     await page.getByRole("button", { name: /PLAY 4-NOTE ARPEGGIO/i }).click();
     await page.waitForTimeout(450);
+    const pianoCardTop = await page.evaluate(
+      () => document.querySelector("#harmonics > div")?.getBoundingClientRect().top ?? 999
+    );
+    if (pianoCardTop > 220) {
+      throw new Error(`Beyond Code card not cleanly framed (cardTop=${pianoCardTop})`);
+    }
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, "piano.png") });
 
     // Verify sub-routes render cleanly

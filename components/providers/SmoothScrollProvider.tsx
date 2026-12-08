@@ -167,10 +167,30 @@ export function SmoothScrollProvider({
       const immediate = options?.immediate ?? false;
 
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(target, {
-          offset: typeof target === "number" ? 0 : offset,
-          immediate,
-        });
+        const cubicOut = (t: number) => 1 - Math.pow(1 - t, 3);
+        if (typeof target === "number") {
+          lenisRef.current.scrollTo(target, {
+            duration: 0.75,
+            easing: cubicOut,
+            immediate,
+          });
+          return;
+        }
+        const el =
+          typeof target === "string"
+            ? (document.querySelector(target) as HTMLElement | null)
+            : target;
+        if (el) {
+          const targetPx = Math.max(
+            0,
+            el.getBoundingClientRect().top + window.scrollY + offset
+          );
+          lenisRef.current.scrollTo(targetPx, {
+            duration: 0.75,
+            easing: cubicOut,
+            immediate,
+          });
+        }
         return;
       }
 

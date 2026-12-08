@@ -37,7 +37,7 @@ export function WorksChapter({
         </div>
 
         {/* 3 Spatially Paced Stations Opposite Each 3D Artifact */}
-        <div className="space-y-[34vh] pb-[14vh]">
+        <div className="space-y-[34vh] pb-[22vh]">
           {projects.map((project) => {
             const alignRight = project.artifact?.stationAlign === "right";
             return (

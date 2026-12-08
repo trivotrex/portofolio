@@ -23,3 +23,7 @@
 ## 6. WebGL Context-Loss & Tiered Performance Fallback
 - **Decision:** Added `classifyDeviceTier` (`high` | `medium` | `fallback`) plus live `webglcontextlost` / `webglcontextrestored` listeners in `SceneRoot.tsx` falling back to `ReducedMotionBackdrop`.
 - **Rationale:** Prevents black canvases or uncaught exceptions on reduced-motion preferences, software renderers, or GPU context loss under memory pressure.
+
+## 7. Deterministic Programmatic Lenis Scroll Arrival
+- **Decision:** Programmatic `scrollTo(...)` calls in `SmoothScrollProvider.tsx` resolve element targets against `window.scrollY` and pass a finite `duration: 0.75` with cubic ease-out (`1 - (1 - t)^3`) to `lenis.scrollTo(...)`.
+- **Rationale:** Relying solely on `lerp: 0.085` for programmatic waypoint jumps creates an asymptotic tail that can trigger browser/Playwright scroll-into-view interference during slow GPU frames; finite cubic ease-out lands deterministically with zero drift.
