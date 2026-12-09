@@ -5,13 +5,14 @@ import {
   FLAGSHIP_PROJECTS,
   PIANO_CHORDS,
   PROJECTS,
+  SHOWCASE_WEBSITES,
   getProjectBySlug,
 } from "@/data/projects";
 import { PROFILE } from "@/data/profile";
 
 describe("decoupled portfolio data integrity", () => {
-  it("defines 5 contiguous chapters from 0.0 to 1.0", () => {
-    expect(CHAPTERS).toHaveLength(5);
+  it("defines 6 contiguous chapters from 0.0 to 1.0", () => {
+    expect(CHAPTERS).toHaveLength(6);
     expect(CHAPTERS[0].scrollStart).toBe(0);
     expect(CHAPTERS[CHAPTERS.length - 1].scrollEnd).toBe(1);
     for (let i = 1; i < CHAPTERS.length; i++) {
@@ -19,8 +20,9 @@ describe("decoupled portfolio data integrity", () => {
     }
   });
 
-  it("provides 3 flagship 3D artifacts with distinct kinds and ascending scroll anchors", () => {
+  it("provides 3 flagship 3D artifacts and 4 showcase websites", () => {
     expect(FLAGSHIP_PROJECTS).toHaveLength(3);
+    expect(SHOWCASE_WEBSITES).toHaveLength(4);
     expect(FLAGSHIP_PROJECTS.map((p) => p.slug)).toEqual([
       "waygo",
       "skillforge",
@@ -37,11 +39,12 @@ describe("decoupled portfolio data integrity", () => {
     expect(anchors[1]).toBeLessThan(anchors[2]);
   });
 
-  it("retains archive projects and unique slugs across all projects", () => {
+  it("retains archive projects, image assets, and unique slugs across all projects", () => {
     expect(ARCHIVE_PROJECTS.length).toBeGreaterThanOrEqual(3);
     const slugs = PROJECTS.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(getProjectBySlug("waygo")?.liveUrl).toBe("https://gowaygo.vercel.app");
+    expect(getProjectBySlug("waygo")?.previewImage?.src).toBe("/projects/waygo.png");
     expect(getProjectBySlug("skillforge")?.liveUrl).toBe("https://skillforge.my.id");
     expect(getProjectBySlug("unfoldly")?.liveUrl).toBe("https://unfoldly.vercel.app");
   });

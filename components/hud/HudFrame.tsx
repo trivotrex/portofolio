@@ -17,6 +17,14 @@ interface HudFrameProps {
   onResetFocus: () => void;
 }
 
+const TOP_NAV_LABELS: Record<string, string> = {
+  works: "Works",
+  architecture: "Architecture",
+  credentials: "Credentials",
+  harmonics: "Piano",
+  transmission: "Contact",
+};
+
 export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
   const { theme, toggleTheme } = useTheme();
   const { scrollTo } = useSmoothScroll();
@@ -30,22 +38,93 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
       scrollTo(0);
       return;
     }
-    scrollTo(`#${chapterId}`, { offset: -16 });
+    scrollTo(`#${chapterId}`, { offset: -64 });
   };
 
   return (
     <>
-      {/* Subtle 1px full-viewport architectural perimeter hairline & corner registration marks */}
+      {/* Full-width 48px Architectural Top HUD Bar — prevents floating collisions over content */}
+      <header
+        aria-label="Spatial telemetry navigation"
+        className="fixed inset-x-0 top-0 z-30 h-12 border-b border-[var(--hairline)] bg-[var(--bg-surface)] backdrop-blur-xl"
+      >
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => handleJump("origin")}
+            onMouseEnter={() => audioEngine.playHoverTick()}
+            className="inline-flex min-w-0 items-center gap-2.5 text-left transition-colors duration-150 hover:text-[var(--signal-accent)]"
+          >
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 bg-[var(--signal-accent)]"
+            />
+            <span className="truncate font-mono text-[11px] font-medium tracking-[0.1em] text-[var(--ink-primary)]">
+              {SITE_COPY.brandMark}
+            </span>
+          </button>
+
+          <nav
+            aria-label="Primary sections"
+            className="hidden items-center gap-1 lg:flex"
+          >
+            {CHAPTERS.slice(1).map((chapter) => {
+              const isCurrent = chapter.index === activeChapter;
+              const label = TOP_NAV_LABELS[chapter.id] ?? chapter.title;
+              return (
+                <button
+                  key={chapter.id}
+                  type="button"
+                  onClick={() => handleJump(chapter.id)}
+                  onMouseEnter={() => audioEngine.playHoverTick()}
+                  aria-current={isCurrent ? "location" : undefined}
+                  className={`px-3 py-1.5 font-mono text-[11px] tracking-[0.06em] transition-colors duration-75 ${
+                    isCurrent
+                      ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div className="hidden items-center gap-2 border-r border-[var(--hairline)] pr-2.5 sm:flex">
+              <ScrollProgressReadout />
+              <span className="text-[var(--hairline-strong)]">/</span>
+              <ChapterIndexReadout />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => audioEngine.toggle()}
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              aria-pressed={soundEnabled}
+              className="px-2 py-1 font-mono text-[10px] tracking-[0.06em] text-[var(--ink-primary)] transition-colors hover:text-[var(--signal-accent)] sm:text-[11px]"
+            >
+              [SOUND: {soundEnabled ? "ON" : "OFF"}]
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              aria-label={`Switch to ${theme === "light" ? "Obsidian dark" : "Frost mist"} theme`}
+              className="border-l border-[var(--hairline)] py-1 pl-2.5 pr-0.5 font-mono text-[10px] tracking-[0.06em] text-[var(--ink-telemetry)] transition-colors hover:text-[var(--ink-primary)] sm:text-[11px]"
+            >
+              [{theme === "light" ? "FROST" : "OBSIDIAN"}]
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Architectural lower perimeter hairline frame (starts cleanly beneath 48px top bar) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-3 z-20 border border-[var(--hairline)] sm:inset-5"
+        className="pointer-events-none fixed inset-x-3 bottom-3 top-14 z-20 border-x border-b border-[var(--hairline)] sm:inset-x-4 sm:bottom-4"
       >
-        <span className="absolute -left-[5px] -top-[8px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
-          +
-        </span>
-        <span className="absolute -right-[5px] -top-[8px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
-          +
-        </span>
         <span className="absolute -bottom-[7px] -left-[5px] font-mono text-[11px] leading-none text-[var(--ink-telemetry)]">
           +
         </span>
@@ -54,72 +133,18 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
         </span>
       </div>
 
-      <header
-        aria-label="Spatial telemetry HUD"
-        className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between p-4 sm:p-7"
-      >
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Top-left Brand Mark */}
-        <button
-          type="button"
-          onClick={() => handleJump("origin")}
-          onMouseEnter={() => audioEngine.playHoverTick()}
-          className="pointer-events-auto inline-flex items-center gap-2.5 border border-[var(--hairline)] bg-[var(--bg-surface)] px-3 py-1.5 backdrop-blur-md transition-colors duration-150 hover:border-[var(--hairline-strong)]"
-        >
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 bg-[var(--signal-accent)]"
-          />
-          <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[var(--ink-primary)]">
-            {SITE_COPY.brandMark}
-          </span>
-        </button>
-
-        {/* Top-right Status Telemetry & Toggles */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 border border-[var(--hairline)] bg-[var(--bg-surface)] px-2.5 py-1 backdrop-blur-md">
-          <div className="flex items-center gap-2 border-r border-[var(--hairline)] pr-2.5">
-            <ScrollProgressReadout />
-            <span className="text-[var(--hairline-strong)]">/</span>
-            <ChapterIndexReadout />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => audioEngine.toggle()}
-            onMouseEnter={() => audioEngine.playHoverTick()}
-            aria-pressed={soundEnabled}
-            className="px-2 py-1 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-primary)] transition-colors hover:text-[var(--signal-accent)]"
-          >
-            [SOUND: {soundEnabled ? "ON" : "OFF"}]
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            onMouseEnter={() => audioEngine.playHoverTick()}
-            aria-label={`Switch to ${theme === "light" ? "Obsidian dark" : "Frost mist"} theme`}
-            className="border-l border-[var(--hairline)] pl-2.5 pr-1 py-1 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-telemetry)] transition-colors hover:text-[var(--ink-primary)]"
-          >
-            [{theme === "light" ? "FROST" : "OBSIDIAN"}]
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom Bar */}
-      <div className="flex items-end justify-between gap-4">
-        {/* Bottom-left Coordinate Readout */}
-        <div className="flex items-center gap-3 border border-[var(--hairline)] bg-[var(--bg-surface)] px-2.5 py-1 backdrop-blur-md">
+      {/* Bottom Spatial Coordinate Telemetry & 01-06 Waypoints */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between px-4 pb-3 sm:px-6 sm:pb-4">
+        <div className="hidden items-center gap-3 border border-[var(--hairline)] bg-[var(--bg-surface)] px-2.5 py-1 backdrop-blur-md sm:flex">
           <CursorCoordsReadout />
-          <span className="hidden border-l border-[var(--hairline)] pl-2.5 font-mono text-[10px] tracking-[0.1em] text-[var(--ink-telemetry)] sm:inline">
+          <span className="border-l border-[var(--hairline)] pl-2.5 font-mono text-[10px] tracking-[0.08em] text-[var(--ink-telemetry)]">
             TIER:{tier.toUpperCase()}
           </span>
         </div>
 
-        {/* Bottom-right Chapter Waypoint Rail */}
         <nav
           aria-label="Chapter waypoints"
-          className="pointer-events-auto flex items-center gap-1 border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 backdrop-blur-md"
+          className="pointer-events-auto ml-auto flex items-center gap-1 border border-[var(--hairline)] bg-[var(--bg-surface)] p-1 backdrop-blur-md"
         >
           {CHAPTERS.map((chapter) => {
             const isCurrent = chapter.index === activeChapter;
@@ -131,7 +156,7 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
                 onMouseEnter={() => audioEngine.playHoverTick()}
                 aria-current={isCurrent ? "step" : undefined}
                 title={`${chapter.indexLabel} ${chapter.title}`}
-                className={`px-2 py-1 font-mono text-[10px] tracking-[0.1em] transition-colors duration-150 ${
+                className={`px-2 py-1 font-mono text-[10px] tabular-nums tracking-[0.06em] transition-colors duration-75 ${
                   isCurrent
                     ? "bg-[var(--ink-primary)] text-[var(--bg-canvas)]"
                     : "text-[var(--ink-telemetry)] hover:text-[var(--ink-primary)]"
@@ -143,7 +168,6 @@ export function HudFrame({ tier, onResetFocus }: HudFrameProps) {
           })}
         </nav>
       </div>
-    </header>
     </>
   );
 }

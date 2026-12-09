@@ -18,8 +18,9 @@ export type ArtifactKind =
 
 export type ChapterId =
   | "origin"
+  | "works"
   | "architecture"
-  | "artifacts"
+  | "credentials"
   | "harmonics"
   | "transmission";
 
@@ -72,6 +73,8 @@ export interface ProjectItem {
   domainLabel: string;
   liveUrl?: string;
   repoUrl?: string;
+  liveTagline?: string;
+  featurePills?: readonly string[];
   previewType: ProjectPreviewType;
   previewImage?: ProjectImage;
   gallery?: ProjectImage[];
@@ -115,6 +118,8 @@ export interface SiteCopyConfig {
   architectureThesis: string;
   worksHeading: string;
   worksSubhead: string;
+  credentialsHeading: string;
+  credentialsSubhead: string;
   pianoHeading: string;
   pianoTagline: string;
   pianoDescription: string;
@@ -143,6 +148,8 @@ export interface AchievementItem {
   validThrough?: string;
   year: string;
   credentialBadge?: string;
+  credentialId?: string;
+  featured?: boolean;
   summary: string;
   imageSrc: string;
   imageAlt: string;
@@ -180,6 +187,13 @@ export interface ProfileConfig {
     github: string;
     linkedin: string;
     piano: string;
+  };
+  trivmuse?: {
+    handle: string;
+    email: string;
+    instagramUrl: string;
+    linktreeUrl: string;
+    channels: readonly string[];
   };
   aboutParagraphs: string[];
   capabilities: CapabilityGroup[];

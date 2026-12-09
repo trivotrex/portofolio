@@ -19,47 +19,57 @@ export const CHAPTERS: readonly ChapterMeta[] = [
   {
     id: "origin",
     index: 0,
-    indexLabel: "01/05",
+    indexLabel: "01/06",
     code: "ORIGIN",
     title: "Nathaniel Bonafena",
     scrollStart: 0.0,
-    scrollEnd: 0.16,
+    scrollEnd: 0.1,
     scrollTarget: 0.0,
   },
   {
-    id: "architecture",
+    id: "works",
     index: 1,
-    indexLabel: "02/05",
-    code: "ARCHITECTURE",
-    title: "Engineering + Data",
-    scrollStart: 0.16,
-    scrollEnd: 0.32,
-    scrollTarget: 0.22,
+    indexLabel: "02/06",
+    code: "WORKS",
+    title: "Shipped Works",
+    scrollStart: 0.1,
+    scrollEnd: 0.44,
+    scrollTarget: 0.14,
   },
   {
-    id: "artifacts",
+    id: "architecture",
     index: 2,
-    indexLabel: "03/05",
-    code: "ARTIFACTS",
-    title: "Selected Works",
-    scrollStart: 0.32,
-    scrollEnd: 0.74,
-    scrollTarget: 0.39,
+    indexLabel: "03/06",
+    code: "ARCHITECTURE",
+    title: "Engineering + Data",
+    scrollStart: 0.44,
+    scrollEnd: 0.56,
+    scrollTarget: 0.48,
+  },
+  {
+    id: "credentials",
+    index: 3,
+    indexLabel: "04/06",
+    code: "CREDENTIALS",
+    title: "Awards & UC Roles",
+    scrollStart: 0.56,
+    scrollEnd: 0.77,
+    scrollTarget: 0.62,
   },
   {
     id: "harmonics",
-    index: 3,
-    indexLabel: "04/05",
+    index: 4,
+    indexLabel: "05/06",
     code: "HARMONICS",
     title: "Beyond Code",
-    scrollStart: 0.74,
+    scrollStart: 0.77,
     scrollEnd: 0.9,
     scrollTarget: 0.82,
   },
   {
     id: "transmission",
-    index: 4,
-    indexLabel: "05/05",
+    index: 5,
+    indexLabel: "06/06",
     code: "TRANSMISSION",
     title: "Direct Contact",
     scrollStart: 0.9,
@@ -73,14 +83,17 @@ export const SITE_COPY: SiteCopyConfig = {
   heroTitle: "Nathaniel Bonafena",
   heroRole: "Software Engineering · Data Science · Spatial WebGL",
   heroStatement:
-    "Architecting full-stack web systems, relational data models, and tactile 3D interfaces from Surabaya.",
-  heroCta: "Inspect Artifacts",
-  architectureHeading: "Engineered precision from schema to viewport.",
+    "Architecting full-stack Next.js platforms, relational PostgreSQL systems, and interactive 3D WebGL products from Surabaya.",
+  heroCta: "Explore Live Works",
+  architectureHeading: "Engineered precision from schema to viewport",
   architectureThesis:
     "Information Systems & Data Science scholar at Universitas Ciputra (Diamond Scholarship). I design end-to-end systems where PostgreSQL integrity, analytical modeling, and 60fps spatial interfaces operate as a single calibrated instrument.",
-  worksHeading: "Selected 3D Artifacts",
+  worksHeading: "Shipped Websites & Spatial Systems",
   worksSubhead:
-    "Three spatial instruments positioned along the camera trajectory. Select any artifact in space or via its telemetry station to lock focus and open its architectural dossier.",
+    "Live production applications, 3D WebGL instrumentation, and product case studies engineered end to end.",
+  credentialsHeading: "Verified Credentials, Honors & UC Leadership",
+  credentialsSubhead:
+    "Industry certifications from Google for Education, IBM SkillsBuild (Credly), HackerRank SQL, national accounting finals, and Universitas Ciputra committees.",
   pianoHeading: "Beyond Code — Data Meets Classical Piano",
   pianoTagline: "Harmonic Structure · Acoustic Phrasing · Standing Waves",
   pianoDescription:
@@ -138,7 +151,7 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
   {
     slug: "waygo",
     index: "01",
-    title: "Waygo",
+    title: "goWaygo",
     subtitle: "3D Global Public Transit Atlas",
     category: "Geospatial & 3D",
     featured: true,
@@ -147,43 +160,57 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     status: "Live",
     domainLabel: "gowaygo.vercel.app",
     liveUrl: "https://gowaygo.vercel.app",
-    previewType: "waygo-atlas",
+    liveTagline:
+      "Explore public transit routes, stops, and live departure boards worldwide",
+    featurePills: [
+      "OpenFreeMap 3D Globe",
+      "Clouds / Earth Descent",
+      "⌘K Station Search",
+      "7 Preset Cities & Regions",
+    ],
+    previewType: "image",
+    previewImage: {
+      src: "/projects/waygo.png",
+      alt: "goWaygo 3D global public transit atlas showing the live OpenFreeMap 3D globe and quick-jump controls",
+      caption:
+        "Live OpenFreeMap / OpenMapTiles 3D globe with ⌘K global station search, Live motion, and Clouds/Earth transitions.",
+    },
     artifact: {
       kind: "waygo-globe",
       telemetryCode: "ART-01 // TRANSIT_ATLAS",
       worldPosition: [1.65, -6.2, -12.0],
       cameraFocusPosition: [0.1, -5.85, -8.4],
       cameraFocusTarget: [1.45, -6.2, -12.0],
-      scrollAnchor: 0.375,
+      scrollAnchor: 0.2,
       stationAlign: "left",
       metrics: [
         { label: "Render Loop", value: "60fps WebGL" },
-        { label: "Camera", value: "Cinematic Descent" },
-        { label: "Telemetry", value: "Fares + Arrivals" },
+        { label: "Camera", value: "Clouds / Earth" },
+        { label: "Preset Cities", value: "7 Global Hubs" },
       ],
     },
     summary:
-      "3D global public transit atlas engineered with Next.js, cinematic 3D globe descent animations, geocoding search, corridor routing layers, fare bands, and live arrival telemetry.",
+      "3D global public transit atlas built with Next.js and OpenFreeMap tiles—combining cinematic cloud-to-earth orbital descent, ⌘K geocoding search, corridor routing layers, and live departure boards.",
     problem:
       "Urban transit networks are fragmented across isolated city apps and flat static PDFs, obscuring cross-city network geometry, corridor transfers, and fare structures.",
     architecture:
-      "Coupled a WebGL 3D globe renderer with smooth cinematic descent transitions, geocoding lookup, and structured transit corridor layers. Route geometry, fare breakdowns, and arrival intervals stay synchronized with viewport state and search selection.",
+      "Coupled a WebGL 3D globe renderer powered by OpenFreeMap / OpenMapTiles with smooth Clouds-to-Earth descent transitions, ⌘K geocoding lookup, and structured transit corridor layers synchronized with viewport state.",
     highlights: [
-      "Cinematic 3D orbital-to-street descent animations across metropolitan rail corridors",
-      "Real-time geocoding lookup paired with transit line and station overlay geometry",
-      "Structured fare comparison bands and live-style arrival interval telemetry",
-      "Globally deployed on Vercel with responsive pointer and touch navigation",
+      "Cinematic 3D Clouds-to-Earth orbital descent animations across metropolitan corridors",
+      "Instant ⌘K station & city search alongside Locate Near Me geolocation and 7 quick-jump hubs",
+      "Live motion toggle, 3D vector relief, and structured departure/fare telemetry panels",
+      "Globally deployed on Vercel with responsive desktop pointer and touch controls",
     ],
     stack: [
       "Next.js",
       "TypeScript",
       "WebGL / 3D Globe",
-      "Geocoding API",
+      "OpenFreeMap Tiles",
       "Tailwind CSS",
       "Vercel",
     ],
     impactNote:
-      "Translates complex multi-city urban rail topology and arrival data into an intuitive spatial atlas.",
+      "Translates complex multi-city urban rail topology and departure telemetry into an immediate spatial atlas.",
   },
   {
     slug: "skillforge",
@@ -197,12 +224,19 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     status: "Live",
     domainLabel: "skillforge.my.id",
     liveUrl: "https://skillforge.my.id",
+    liveTagline: "Behind every great campus event is its crew.",
+    featurePills: [
+      ".ac.id / .edu 6-Digit OTP",
+      "5 Track Filters (FE · BE · UI/UX · AI/Data · Biz)",
+      "Live Role Fit Simulator",
+      "EN/ID · UU PDP Compliance",
+    ],
     previewType: "image",
     previewImage: {
       src: "/projects/skillforge.png",
-      alt: "SkillForge live web application showing verified campus recruitment and role fit simulator",
+      alt: "SkillForge live web application showing verified campus recruitment and open roles",
       caption:
-        "Verified .ac.id/.edu onboarding, interactive role-fit simulator, and multi-campus recruitment board.",
+        "Live campus recruitment platform with stacked role cards, .ac.id/.edu OTP verification, and track filtering.",
     },
     artifact: {
       kind: "skillforge-nodes",
@@ -210,7 +244,7 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       worldPosition: [-1.75, -9.0, -18.5],
       cameraFocusPosition: [-0.1, -8.65, -14.9],
       cameraFocusTarget: [-1.55, -9.0, -18.5],
-      scrollAnchor: 0.54,
+      scrollAnchor: 0.31,
       stationAlign: "right",
       metrics: [
         { label: "Backend", value: "Supabase Postgres" },
@@ -219,16 +253,16 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       ],
     },
     summary:
-      "Full-stack campus organization and competition recruitment platform built with Next.js, Supabase, and Vercel, connecting verified university builders via structured skill-fit matching.",
+      "Full-stack campus recruitment platform built on Next.js, Supabase, and Vercel—connecting verified student builders across committees, startups, and competition squads by measurable skill fit.",
     problem:
       "University builders struggle to recruit reliable cross-disciplinary teammates for hackathons, student startups, and campus organizations because generic social feeds lack verified credentials and structured role matching.",
     architecture:
-      "Architected on Next.js App Router and TypeScript backed by Supabase Postgres, Auth, and Storage. Campus identity is enforced through .ac.id and .edu OTP email verification while relational queries compute live skill-fit scores across bilingual EN/ID recruitment boards.",
+      "Architected on Next.js App Router and TypeScript backed by Supabase Postgres, Auth, and Storage. Campus identity is enforced via 6-digit .ac.id/.edu OTP verification while relational queries compute real-time skill-fit scores across bilingual EN/ID tracks.",
     highlights: [
       "Interactive live role-fit simulator scoring candidate-to-team compatibility in under 30 seconds",
-      "Verified .ac.id and .edu campus email OTP onboarding with peer-vouched skill graphs",
-      "Keyboard-accessible relational directory filtering by campus, competition track, and stack",
-      "Private shortlisted squad messaging and Supabase Storage asset delivery deployed on Vercel",
+      "Verified .ac.id and .edu campus email 6-digit OTP onboarding with peer-vouched skill tags",
+      "Searchable multi-track board covering Frontend, Backend, UI/UX, AI/Data, and Business roles",
+      "Private shortlisted squad chat and UU PDP / UU ITE aligned privacy controls deployed on Vercel",
     ],
     stack: [
       "Next.js (App Router)",
@@ -239,7 +273,7 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       "Vercel",
     ],
     impactNote:
-      "Active across Universitas Ciputra with multi-campus expansion tracks for BINUS, ITB, ITS, IPB, and Atma Jaya.",
+      "Built at Universitas Ciputra with multi-campus expansion across UI, ITB, UGM, BINUS, UB, and ITS.",
   },
   {
     /* PROJECT 03 — DATA SCIENCE / ANALYTICS SHOWCASE: Edit title, URLs, and metrics freely here */
@@ -254,6 +288,14 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
     status: "Case study",
     domainLabel: "analytics // python + sql",
     repoUrl: "https://github.com/trivotrex",
+    liveTagline:
+      "Continuous 3D Gaussian KDE density & PostgreSQL window-cohort telemetry",
+    featurePills: [
+      "PostgreSQL CTEs & Window Functions",
+      "Python Pandas + Scikit-learn",
+      "GLSL Isoline Heightfield",
+      "4,096 Live Vertices",
+    ],
     previewType: "data-topology",
     artifact: {
       kind: "data-topology",
@@ -261,7 +303,7 @@ export const FLAGSHIP_PROJECTS: ProjectItem[] = [
       worldPosition: [1.7, -11.6, -24.8],
       cameraFocusPosition: [0.1, -11.2, -21.1],
       cameraFocusTarget: [1.5, -11.6, -24.8],
-      scrollAnchor: 0.69,
+      scrollAnchor: 0.42,
       stationAlign: "left",
       metrics: [
         { label: "Pipeline", value: "Python + SQL" },
@@ -299,14 +341,21 @@ export const ARCHIVE_PROJECTS: ProjectItem[] = [
     slug: "unfoldly",
     index: "04",
     title: "Unfoldly",
-    subtitle: "Interactive digital letters & keepsake studio",
+    subtitle: "Interactive Digital Letters & Keepsake Studio",
     category: "Interactive Tools",
-    featured: false,
+    featured: true,
     year: "2026",
     role: "Creator & Product Engineer",
     status: "Live",
     domainLabel: "unfoldly.vercel.app",
     liveUrl: "https://unfoldly.vercel.app",
+    liveTagline: "Letters folded with warmth, opened in motion.",
+    featurePills: [
+      "14 Handcrafted Themes across 6 Occasions",
+      "4 Unboxing Physics (Wax · Foil · Ribbon · Balloon)",
+      "2 Playable Mini-Games",
+      "Bayar.gg QRIS · Rp 0 1st Letter",
+    ],
     previewType: "image",
     previewImage: {
       src: "/projects/unfoldly.png",
@@ -315,16 +364,16 @@ export const ARCHIVE_PROJECTS: ProjectItem[] = [
         "Interactive wax seal envelope preview, 14 handcrafted themes, and keepsake studio workflow.",
     },
     summary:
-      "Interactive digital stationery and keepsake studio where senders craft customizable letters with crimson wax seals, scratch foil, Polaroid memories, ambient audio, and playable mini-games.",
+      "Interactive digital stationery and keepsake studio where senders craft customizable letters with crimson wax seals, scratch foil, up to 5 Polaroid memories, ambient audio, printable QR cards, and playable mini-games.",
     problem:
       "Digital messages and greeting cards feel disposable compared to physical stationery, yet physical letters cannot carry synchronized ambient audio, interactive reveals, or instant mobile sharing.",
     architecture:
-      "Structured as a modular studio editor and zero-app recipient viewer on Next.js and Vercel. Senders pick from 14 themes across 6 occasions, attach up to 5 captioned Polaroid frames, ambient music, or secret-question locks, and share a link or printable QR card—with local Indonesian checkout via Bayar.gg (QRIS, e-wallets, Virtual Account).",
+      "Structured as a modular studio editor and zero-app recipient viewer on Next.js and Vercel. Senders pick from 14 themes across 6 occasions, attach up to 5 captioned Polaroid frames, ambient music, voice notes, or secret-question locks, and share via WhatsApp or high-res QR cards—with Bayar.gg checkout (QRIS, GoPay, OVO, DANA, Virtual Account).",
     highlights: [
+      "14 themes (12 core free + 2 playable mini-game keepsakes: Constellation Connect & Memory Match)",
       "Four tactile unboxing mechanics: crimson wax seal, metallic scratch foil, gift ribbon, and balloon pop",
-      "Playable mini-game keepsakes including Constellation Connect and Memory Match Keepsake",
-      "Up to 5 captioned Polaroid memories, ambient audio, countdown locks, and high-res printable QR cards",
-      "End-to-end payment integration via Bayar.gg supporting QRIS, GoPay, OVO, DANA, and Virtual Accounts",
+      "Up to 5 captioned Polaroid memories, voice notes, countdown locks, and high-res printable QR cards",
+      "Pay-per-letter (Rp 0 first letter, Rp 5.000 extra) via Bayar.gg supporting QRIS and Indonesian e-wallets",
     ],
     stack: [
       "Next.js",
@@ -424,6 +473,13 @@ export const ARCHIVE_PROJECTS: ProjectItem[] = [
     impactNote:
       "Bridges artistic discipline with software engineering through deliberate rhythm and tactile detail.",
   },
+];
+
+export const SHOWCASE_WEBSITES: readonly ProjectItem[] = [
+  FLAGSHIP_PROJECTS[0],
+  FLAGSHIP_PROJECTS[1],
+  ARCHIVE_PROJECTS[0],
+  FLAGSHIP_PROJECTS[2],
 ];
 
 export const PROJECTS: ProjectItem[] = [

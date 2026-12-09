@@ -4,8 +4,8 @@
 [data-theme="light"] {
   color-scheme: light;
   --bg-canvas: #dce1e7;
-  --bg-surface: rgba(235, 239, 244, 0.78);
-  --bg-elevated: #e7ecf1;
+  --bg-surface: rgba(240, 243, 247, 0.88);
+  --bg-elevated: #e8edf2;
   --ink-primary: #111317;
   --ink-secondary: #3b434d;
   --ink-telemetry: #626c78;
@@ -18,8 +18,8 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg-canvas: #090b0e;
-  --bg-surface: rgba(13, 17, 23, 0.78);
-  --bg-elevated: #11161d;
+  --bg-surface: rgba(13, 17, 23, 0.86);
+  --bg-elevated: #121821;
   --ink-primary: #e6ecf2;
   --ink-secondary: #a1acb8;
   --ink-telemetry: #7a8694;

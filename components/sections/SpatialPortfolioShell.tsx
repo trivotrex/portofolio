@@ -8,13 +8,15 @@ import { Preloader } from "@/components/hud/Preloader";
 import { HudFrame } from "@/components/hud/HudFrame";
 import { ArchitecturalDrawer } from "@/components/hud/ArchitecturalDrawer";
 import { DossierDrawer } from "@/components/hud/DossierDrawer";
+import { CertificateLightbox } from "@/components/hud/CertificateLightbox";
 import { HeroChapter } from "@/components/sections/HeroChapter";
-import { ProfileChapter } from "@/components/sections/ProfileChapter";
 import { WorksChapter } from "@/components/sections/WorksChapter";
+import { ProfileChapter } from "@/components/sections/ProfileChapter";
+import { CredentialsChapter } from "@/components/sections/CredentialsChapter";
 import { PianoChapter } from "@/components/sections/PianoChapter";
 import { ContactChapter } from "@/components/sections/ContactChapter";
 import { ReducedMotionBackdrop } from "@/components/fallback/ReducedMotionBackdrop";
-import type { ProjectItem } from "@/types/portfolio";
+import type { AchievementItem, ProjectItem } from "@/types/portfolio";
 
 const SceneRoot = dynamic(
   () => import("@/components/canvas/SceneRoot").then((mod) => mod.SceneRoot),
@@ -33,9 +35,12 @@ export function SpatialPortfolioShell({
   const tierConfig = useDeviceTier();
   const focusedSlug = useFocusedSlug();
   const [dossierOpen, setDossierOpen] = useState(false);
+  const [selectedCertificate, setSelectedCertificate] =
+    useState<AchievementItem | null>(null);
 
   const handleInspectArtifact = useCallback((slug: string) => {
     setDossierOpen(false);
+    setSelectedCertificate(null);
     setFocusedSlug(slug);
   }, []);
 
@@ -61,17 +66,15 @@ export function SpatialPortfolioShell({
         prefersReducedMotion={tierConfig.prefersReducedMotion}
       />
 
-      {/* Persistent Telemetry HUD */}
+      {/* Persistent Architectural Top HUD Rail & Coordinate Readout */}
       <HudFrame tier={tierConfig.tier} onResetFocus={handleCloseArtifact} />
 
-      {/* 5-Chapter Spatial Scroll DOM */}
+      {/* 6-Chapter Editorial Spatial Exhibition */}
       <main id="main-content" className="pointer-events-none relative z-10">
         <HeroChapter />
+        <WorksChapter onInspectArtifact={handleInspectArtifact} />
         <ProfileChapter onOpenDossier={() => setDossierOpen(true)} />
-        <WorksChapter
-          projects={flagshipProjects}
-          onInspectArtifact={handleInspectArtifact}
-        />
+        <CredentialsChapter onSelectCertificate={setSelectedCertificate} />
         <PianoChapter tierConfig={tierConfig} />
         <ContactChapter archiveProjects={archiveProjects} />
       </main>
@@ -82,11 +85,17 @@ export function SpatialPortfolioShell({
         onClose={handleCloseArtifact}
       />
 
-      {/* UC Leadership, 9 Credentials & Archive Projects Drawer */}
+      {/* UC Leadership, Credentials & Archive Projects Drawer */}
       <DossierDrawer
         open={dossierOpen}
         onClose={() => setDossierOpen(false)}
         archiveProjects={archiveProjects}
+      />
+
+      {/* Zoom Certificate Preview Lightbox */}
+      <CertificateLightbox
+        achievement={selectedCertificate}
+        onClose={() => setSelectedCertificate(null)}
       />
     </div>
   );

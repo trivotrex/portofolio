@@ -33,7 +33,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>NATHANIEL BONAFENA // DEV + DATA</span>
-          <span>01/05 // SPATIAL TELEMETRY</span>
+          <span>SPATIAL TELEMETRY · 01/06</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>

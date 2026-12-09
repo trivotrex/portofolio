@@ -60,11 +60,11 @@ export default async function ProjectCaseStudyPage({
         className="mx-auto max-w-5xl px-5 py-12 sm:px-8 lg:py-16"
       >
         <Link
-          href="/#artifacts"
+          href="/#works"
           className="inline-flex items-center gap-2 border border-[var(--hairline)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-secondary)] transition-colors hover:border-[var(--hairline-strong)] hover:text-[var(--ink-primary)]"
         >
           <ArrowLeft size={14} strokeWidth={1.5} />
-          <span>BACK TO ARTIFACTS</span>
+          <span>Back to Works</span>
         </Link>
 
         {/* Title & Action header */}

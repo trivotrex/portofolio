@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
@@ -112,6 +113,25 @@ export function ArchitecturalDrawer({
               {project.subtitle}
             </p>
           </div>
+
+          {/* Live Website Preview Thumbnail when available */}
+          {project.previewType === "image" && project.previewImage && (
+            <div className="overflow-hidden border border-[var(--hairline)] bg-[var(--bg-elevated)]">
+              <div className="flex h-7 items-center justify-between border-b border-[var(--hairline)] px-3 font-mono text-[10px] text-[var(--ink-telemetry)]">
+                <span>{project.domainLabel}</span>
+                <span>{project.status}</span>
+              </div>
+              <div className="relative aspect-[16/10] w-full">
+                <Image
+                  src={project.previewImage.src}
+                  alt={project.previewImage.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 490px"
+                  className="object-cover object-top"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Metrics Telemetry Strip */}
           {project.artifact && (

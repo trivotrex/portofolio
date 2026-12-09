@@ -96,7 +96,7 @@ export function computeChapterIndex(progress: number): number {
 
 export function remapProgressToSplineT(progress: number): number {
   const p = clamp01(progress);
-  const domStops = [0.0, 0.2, 0.375, 0.54, 0.69, 0.84, 1.0];
+  const domStops = [0.0, 0.13, 0.2, 0.31, 0.42, 0.79, 1.0];
   const lastIdx = domStops.length - 1;
 
   for (let i = 0; i < lastIdx; i++) {
@@ -112,7 +112,7 @@ export function remapProgressToSplineT(progress: number): number {
 
 export function getActiveArtifactSlug(progress: number): string | null {
   const p = clamp01(progress);
-  if (p < 0.31 || p > 0.77) return null;
+  if (p < 0.14 || p > 0.48) return null;
 
   let closestSlug: string | null = null;
   let minDistance = Number.POSITIVE_INFINITY;
@@ -126,15 +126,22 @@ export function getActiveArtifactSlug(progress: number): string | null {
     }
   }
 
-  return minDistance <= 0.11 ? closestSlug : null;
+  return minDistance <= 0.08 ? closestSlug : null;
 }
 
-export function setScrollProgress(nextProgress: number, nextVelocity: number): number {
+export function setScrollProgress(
+  nextProgress: number,
+  nextVelocity: number,
+  domChapterIndex?: number
+): number {
   const clamped = clamp01(nextProgress);
   scrollTelemetry.progress = clamped;
   scrollTelemetry.velocity = nextVelocity;
 
-  const nextChapter = computeChapterIndex(clamped);
+  const nextChapter =
+    typeof domChapterIndex === "number"
+      ? domChapterIndex
+      : computeChapterIndex(clamped);
   if (nextChapter !== scrollTelemetry.chapterIndex) {
     scrollTelemetry.chapterIndex = nextChapter;
     chapterListeners.forEach((listener) => listener(nextChapter));

@@ -63,31 +63,45 @@ export function PianoChapter({ tierConfig }: PianoChapterProps) {
     <section
       id="harmonics"
       aria-label="Beyond Code — Data Meets Classical Piano"
-      className="pointer-events-none relative flex min-h-[88vh] items-start px-6 pb-24 pt-24 sm:px-14 lg:px-20"
+      className="pointer-events-none relative flex scroll-mt-16 items-start px-4 pb-20 pt-20 sm:px-8 lg:px-10"
     >
-      <div className="pointer-events-auto mx-auto w-full max-w-5xl border border-[var(--hairline)] bg-[var(--bg-surface)] backdrop-blur-md">
+      <div className="pointer-events-auto mx-auto w-full max-w-7xl border border-[var(--hairline)] bg-[var(--bg-surface)] backdrop-blur-md">
         {/* Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)] px-6 py-5">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.12em] text-[var(--ink-telemetry)]">
-              04/05 // BEYOND CODE
-            </p>
-            <h2 className="mt-1.5 text-[clamp(1.5rem,2.7vw,2.15rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+            <h2 className="text-[clamp(1.65rem,2.9vw,2.35rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
               <ScrambleText text={SITE_COPY.pianoHeading} as="span" />
             </h2>
+            <p className="mt-1 font-mono text-[11px] text-[var(--ink-telemetry)]">
+              05/06 · Beyond Code · Acoustic Wave Interference Studio
+            </p>
           </div>
 
-          <a
-            href={PROFILE.links.piano}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => audioEngine.playClickConfirm()}
-            onMouseEnter={() => audioEngine.playHoverTick()}
-            className="inline-flex h-9 items-center gap-1.5 border border-[var(--hairline-strong)] bg-[var(--bg-elevated)] px-3.5 font-mono text-[11px] tracking-[0.08em] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
-          >
-            <span>TRIVMUSE ARCHIVE</span>
-            <ArrowUpRight size={13} strokeWidth={1.5} />
-          </a>
+          <div className="flex flex-wrap items-center gap-2">
+            {PROFILE.trivmuse && (
+              <a
+                href={PROFILE.trivmuse.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => audioEngine.playClickConfirm()}
+                className="inline-flex h-9 items-center gap-1.5 border border-[var(--hairline)] bg-[var(--bg-elevated)] px-3 font-mono text-[11px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                <span>{PROFILE.trivmuse.handle}</span>
+                <ArrowUpRight size={12} strokeWidth={1.5} />
+              </a>
+            )}
+            <a
+              href={PROFILE.links.piano}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => audioEngine.playClickConfirm()}
+              onMouseEnter={() => audioEngine.playHoverTick()}
+              className="inline-flex h-9 items-center gap-1.5 border border-[var(--hairline-strong)] bg-[var(--bg-elevated)] px-3.5 font-mono text-[11px] tracking-[0.06em] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
+            >
+              <span>trivmuse Archive</span>
+              <ArrowUpRight size={13} strokeWidth={1.5} />
+            </a>
+          </div>
         </div>
 
         {/* Interactive GLSL Sine-Interference Harmonic Canvas */}

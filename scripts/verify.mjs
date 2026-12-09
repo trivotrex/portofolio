@@ -111,7 +111,45 @@ async function scrollToRatio(page, ratio) {
     );
     window.scrollTo({ top: Math.round(maxY * r), behavior: "instant" });
   }, ratio);
-  await page.waitForTimeout(420);
+  await page.waitForTimeout(320);
+}
+
+async function assertHeadingClearsHud(page, sectionId) {
+  const result = await page.evaluate((id) => {
+    const hud = document.querySelector("header");
+    const heading = document.querySelector(`#${id} h2`);
+    if (!hud || !heading) return { ok: false, reason: `Missing hud or #${id} h2` };
+    const hudRect = hud.getBoundingClientRect();
+    const hRect = heading.getBoundingClientRect();
+    return {
+      ok: hRect.top >= hudRect.bottom - 1,
+      hudBottom: Math.round(hudRect.bottom),
+      headingTop: Math.round(hRect.top),
+    };
+  }, sectionId);
+
+  if (!result.ok) {
+    throw new Error(
+      `HUD overlap check failed for #${sectionId}: ${JSON.stringify(result)}`
+    );
+  }
+}
+
+async function waitForActiveChapter(page, expectedNavLabel, expectedWaypoint) {
+  await page.waitForFunction(
+    ({ navLabel, waypoint }) => {
+      const nav = document.querySelector(
+        '[aria-label="Primary sections"] [aria-current="location"]'
+      )?.textContent;
+      const way = document.querySelector(
+        '[aria-label="Chapter waypoints"] [aria-current="step"]'
+      )?.textContent;
+      return nav === navLabel && way === waypoint;
+    },
+    { navLabel: expectedNavLabel, waypoint: expectedWaypoint },
+    { timeout: 5000 }
+  );
+  await page.waitForTimeout(200);
 }
 
 async function run() {
@@ -148,7 +186,7 @@ async function run() {
       ],
     });
 
-    // 1. Desktop (1440x900) Full Flow
+    // 1. Desktop (1440x900) Full Exhibition Audit
     const desktopContext = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       deviceScaleFactor: 1,
@@ -174,7 +212,7 @@ async function run() {
 
     await captureScreenshot(page, "hero.png");
 
-    // Verify Frost <-> Obsidian synchronized DOM + WebGL theme transition on Hero
+    // Verify Frost <-> Obsidian synchronized DOM + WebGL theme transition
     await page
       .getByRole("button", { name: /Switch to Obsidian dark theme/i })
       .click();
@@ -199,47 +237,136 @@ async function run() {
       timeout: 8000,
     });
 
-    // Scroll 0%, 25%, 50%, 75%, 100%
-    for (const ratio of [0, 0.25, 0.5, 0.75, 1.0]) {
+    // Sweep scroll through entire exhibition so all lazy images decode
+    for (const ratio of [0, 0.16, 0.28, 0.42, 0.56, 0.72, 0.86, 1.0]) {
       await scrollToRatio(page, ratio);
     }
 
-    // Frame Waygo station (~37.5%) & capture projects.png after Lenis + CameraRig converge
-    await scrollToRatio(page, 0.375);
-    await page.locator("header").getByText("03/05").waitFor({ state: "visible", timeout: 5000 });
-    await page.waitForTimeout(1000);
-    await page.getByRole("heading", { name: "Waygo" }).waitFor({ state: "visible" });
-    await captureScreenshot(page, "projects.png");
+    // Confirm zero broken images across the entire homepage
+    const brokenImages = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll("img"))
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute("src") || img.alt || "unknown");
+    });
+    if (brokenImages.length > 0) {
+      throw new Error(`Broken images detected on /: ${brokenImages.join(", ")}`);
+    }
 
-    // Test interactive artifact drawer open + Escape close
-    await page.getByRole("button", { name: /FOCUS & INSPECT/i }).first().click();
+    // Check top navigation jump + HUD clearance on #works
+    await page
+      .locator('nav[aria-label="Primary sections"] button')
+      .nth(0)
+      .click();
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById("works");
+        return el ? Math.abs(el.getBoundingClientRect().top - 64) < 12 : false;
+      },
+      undefined,
+      { timeout: 6000 }
+    );
+    await page.waitForTimeout(350);
+    await assertHeadingClearsHud(page, "works");
+
+    // Frame first live showcase card cleanly & capture works.png (leave 80px clearance from bottom HUD)
+    await page.evaluate(() => {
+      const card = document.getElementById("work-waygo");
+      if (card) {
+        const y = card.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+      }
+    });
+    await waitForActiveChapter(page, "Works", "02");
+    await page.waitForTimeout(300);
+    await captureScreenshot(page, "works.png");
+
+    // Test interactive 3D artifact focus drawer open + Escape close
+    await page.getByRole("button", { name: /Focus 3D & Dossier/i }).first().click();
     const drawer = page.getByRole("dialog");
     await drawer.waitFor({ state: "visible", timeout: 3000 });
     await page.keyboard.press("Escape");
     await drawer.waitFor({ state: "detached", timeout: 3000 });
 
-    // Jump to Beyond Code (04/05), wait for deterministic scroll arrival, play 4-note arpeggio & capture piano.png
-    await page.locator('nav[aria-label="Chapter waypoints"] button').nth(3).click();
+    // Check Architecture HUD clearance
+    await page
+      .locator('nav[aria-label="Primary sections"] button')
+      .nth(1)
+      .click();
     await page.waitForFunction(
       () => {
-        const el = document.getElementById("harmonics");
-        return el ? Math.abs(el.getBoundingClientRect().top - 16) < 6 : false;
+        const el = document.getElementById("architecture");
+        return el ? Math.abs(el.getBoundingClientRect().top - 64) < 12 : false;
       },
       undefined,
       { timeout: 6000 }
     );
-    await page.waitForTimeout(250);
+    await assertHeadingClearsHud(page, "architecture");
+
+    // Jump to Credentials chapter, verify HUD clearance, category filter, and lightbox modal
+    await page
+      .locator('nav[aria-label="Primary sections"] button')
+      .nth(2)
+      .click();
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById("credentials");
+        return el ? Math.abs(el.getBoundingClientRect().top - 64) < 12 : false;
+      },
+      undefined,
+      { timeout: 6000 }
+    );
+    await page.waitForTimeout(300);
+    await assertHeadingClearsHud(page, "credentials");
+    await waitForActiveChapter(page, "Credentials", "04");
+    await page.waitForTimeout(220);
+    await captureScreenshot(page, "credentials.png");
+
+    await page
+      .locator("#credentials")
+      .getByRole("tab", { name: /IBM SkillsBuild/i })
+      .click();
+    const ibmVerifyLinks = await page
+      .locator('#credentials a[href*="credly.com"]')
+      .count();
+    if (ibmVerifyLinks !== 3) {
+      throw new Error(`Expected 3 Credly links after IBM filter, got ${ibmVerifyLinks}`);
+    }
+    await page
+      .locator("#credentials")
+      .getByRole("tab", { name: /All \(9\)/i })
+      .click();
+
+    await page
+      .locator("#credentials")
+      .getByRole("button", { name: /Inspect HackerRank SQL/i })
+      .first()
+      .click();
+    const lightbox = page.getByRole("dialog");
+    await lightbox.waitFor({ state: "visible", timeout: 3000 });
+    await page.keyboard.press("Escape");
+    await lightbox.waitFor({ state: "detached", timeout: 3000 });
+
+    // Jump to Piano Harmonics (05/06), check HUD clearance, play 4-note arpeggio & capture piano.png
+    await page
+      .locator('nav[aria-label="Primary sections"] button')
+      .nth(3)
+      .click();
+    await page.waitForFunction(
+      () => {
+        const el = document.getElementById("harmonics");
+        return el ? Math.abs(el.getBoundingClientRect().top - 64) < 12 : false;
+      },
+      undefined,
+      { timeout: 6000 }
+    );
+    await page.waitForTimeout(300);
+    await assertHeadingClearsHud(page, "harmonics");
+    await waitForActiveChapter(page, "Piano", "05");
     await page.getByRole("button", { name: /PLAY 4-NOTE ARPEGGIO/i }).click();
     await page.waitForTimeout(450);
-    const pianoCardTop = await page.evaluate(
-      () => document.querySelector("#harmonics > div")?.getBoundingClientRect().top ?? 999
-    );
-    if (pianoCardTop > 220) {
-      throw new Error(`Beyond Code card not cleanly framed (cardTop=${pianoCardTop})`);
-    }
     await captureScreenshot(page, "piano.png");
 
-    // Verify sub-routes render cleanly
+    // Verify sub-routes & live project screenshot rendering on /projects/waygo
     for (const route of ["/resume", "/projects/waygo"]) {
       const subRes = await page.goto(`${BASE_URL}${route}`, {
         waitUntil: "networkidle",
@@ -292,7 +419,7 @@ async function run() {
     }
 
     console.log(
-      "VERIFY PASS: desktop (1440x900), mobile (390x844), scroll spline, drawer, theme toggle, piano visualizer, /resume, /projects/waygo — 0 errors."
+      "VERIFY PASS: desktop (1440x900), mobile (390x844), zero HUD overlap, live screenshots, credentials lightbox, drawer, theme toggle, piano visualizer, /resume, /projects/waygo — 0 errors."
     );
   } catch (err) {
     console.error("VERIFY FAILED:", err);

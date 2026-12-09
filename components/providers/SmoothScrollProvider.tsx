@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CHAPTERS } from "@/data/projects";
 import {
   clamp01,
   scrollTelemetry,
@@ -66,6 +67,38 @@ export function useSmoothScroll(): SmoothScrollContextValue {
   return useContext(SmoothScrollContext);
 }
 
+function resolveDomChapterIndex(): number | undefined {
+  if (typeof document === "undefined" || typeof window === "undefined") {
+    return undefined;
+  }
+
+  let foundAny = false;
+  for (const ch of CHAPTERS) {
+    if (document.getElementById(ch.id)) {
+      foundAny = true;
+      break;
+    }
+  }
+  if (!foundAny) return undefined;
+
+  const scrollBottom = window.scrollY + window.innerHeight;
+  const maxHeight = document.documentElement.scrollHeight;
+  if (maxHeight - scrollBottom <= 24) {
+    return CHAPTERS.length - 1;
+  }
+
+  const threshold = Math.max(140, window.innerHeight * 0.28);
+  let active = 0;
+  for (const ch of CHAPTERS) {
+    const el = document.getElementById(ch.id);
+    if (!el) continue;
+    if (el.getBoundingClientRect().top <= threshold) {
+      active = ch.index;
+    }
+  }
+  return active;
+}
+
 function isTouchOrReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -111,26 +144,26 @@ export function SmoothScrollProvider({
 
     const disableLenis = pathname === "/resume" || isTouchOrReducedMotion();
 
+    const syncWindowScroll = () => {
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const p = docHeight > 0 ? window.scrollY / docHeight : 0;
+      const prevChapter = scrollTelemetry.chapterIndex;
+      const nextChapter = setScrollProgress(p, 0, resolveDomChapterIndex());
+      if (nextChapter !== prevChapter) {
+        audioEngine.playTransitionSweep(nextChapter > prevChapter ? 1 : -1);
+      }
+      ScrollTrigger.update();
+    };
+
     if (disableLenis) {
       setLenisActiveFlag(false);
       document.documentElement.classList.remove("lenis", "lenis-smooth");
 
-      const handleNativeScroll = () => {
-        const docHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const p = docHeight > 0 ? window.scrollY / docHeight : 0;
-        const prevChapter = scrollTelemetry.chapterIndex;
-        const nextChapter = setScrollProgress(p, 0);
-        if (nextChapter !== prevChapter) {
-          audioEngine.playTransitionSweep(nextChapter > prevChapter ? 1 : -1);
-        }
-        ScrollTrigger.update();
-      };
-
-      handleNativeScroll();
-      window.addEventListener("scroll", handleNativeScroll, { passive: true });
+      syncWindowScroll();
+      window.addEventListener("scroll", syncWindowScroll, { passive: true });
       return () => {
-        window.removeEventListener("scroll", handleNativeScroll);
+        window.removeEventListener("scroll", syncWindowScroll);
       };
     }
 
@@ -154,7 +187,8 @@ export function SmoothScrollProvider({
       const prevChapter = scrollTelemetry.chapterIndex;
       const nextChapter = setScrollProgress(
         instance.progress,
-        instance.velocity
+        instance.velocity,
+        resolveDomChapterIndex()
       );
       if (nextChapter !== prevChapter) {
         audioEngine.playTransitionSweep(nextChapter > prevChapter ? 1 : -1);
@@ -163,6 +197,7 @@ export function SmoothScrollProvider({
     };
 
     lenis.on("scroll", handleLenisScroll);
+    window.addEventListener("scroll", syncWindowScroll, { passive: true });
 
     const tick = (time: number) => {
       lenis.raf(time * 1000);
@@ -173,6 +208,7 @@ export function SmoothScrollProvider({
 
     return () => {
       gsap.ticker.remove(tick);
+      window.removeEventListener("scroll", syncWindowScroll);
       lenis.off("scroll", handleLenisScroll);
       lenis.destroy();
       lenisRef.current = null;
